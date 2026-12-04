@@ -1508,6 +1508,27 @@ select:hover,
   margin: 0;
 }
 
+.qa-card-info {
+  cursor: default;
+  grid-column: 1 / -1;
+}
+
+.qa-card-info:hover {
+  background: var(--surface-container-low);
+}
+
+.qa-card-info .qa-icon-tile svg {
+  width: 40px;
+  height: 40px;
+  color: var(--on-surface-variant);
+}
+
+.qa-card-info .qa-problems .screen-card-description {
+  color: var(--on-surface-variant);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
 .qa-icon-tile {
   display: flex;
   align-items: center;

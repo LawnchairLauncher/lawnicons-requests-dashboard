@@ -4664,7 +4664,14 @@ const UI = {
             a.drawable.localeCompare(b.drawable),
         );
 
-        let html = '';
+        let html = `
+          <div class="card add-home-screen-card qa-card-info">
+            <div class="card-header">
+              <span class="card-title">False positives</span>
+            </div>
+            <div class="card-sub">This section contains a small percentage of false positives. Please verify each issue before updating an icon to avoid unnecessary changes.</div>
+          </div>
+        `;
         data.forEach((item) => {
           const svgUrl =
             `${CONFIG.data.svgPath}${item.drawable}.svg`;
