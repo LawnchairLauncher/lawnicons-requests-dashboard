@@ -155,6 +155,17 @@ declare global {
     issues: string[];
   }
 
+  interface LowQualityIcon {
+    file: string;
+    group?: string;
+    problems?: string[];
+    feedback: string[];
+  }
+
+  interface LowQualityReport {
+    icons?: LowQualityIcon[];
+  }
+
   interface AppState {
     /** The current display layout mode. */
     view: 'list' | 'grid';

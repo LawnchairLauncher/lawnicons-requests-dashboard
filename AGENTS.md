@@ -9,7 +9,7 @@ Included:
 - Deep-linking via URL parameters for shared filter, view, sort, and tool-page states.
 - Client-side ZIP generation with `appfilter.xml`, `icontool_commands.txt`, `filter_config.json`, and source icons.
 - Material Design 3 (M3) inspired UI with keyboard navigation and accessible menus/tooltips.
-- Local Python scripts for data enrichment, pruning, tagging, and build-time QA.
+- Local Python scripts for data enrichment, pruning, and tagging; QA data is synced from Lawnicons.
 - Local, lazily loaded `fflate` for ZIP compression.
 
 Excluded (non-goals):
@@ -40,7 +40,7 @@ Excluded (non-goals):
 - **Critical (before first render):** `requests.json`, `assets/filters/*.json`, `assets/stats/sets_stats.json`, `domain_stats.json`, `activity_stats.json`, `assets/iconsyouneedmost.json`, `assets/contributor_points.json`, then `idMap`, `appTags`, `filterMetadata`.
 - **URL resolution:** `Data.loadUrlState()` runs before any render. If the URL genuinely needs graphs (`regex` with text, `q=scr-N`, `view=screens` unless `tab=top-icon-creators`, `tab=homescreens`), `Data.loadGraphData()` is awaited before `UI.init()`.
 - **First paint:** `UI.init()` renders the first batch immediately after critical data (and required graphs) are ready.
-- **Deferred:** scheduled after the first frame via `requestIdleCallback` (fallback `setTimeout`): graph datasets, optional stats, review issues, and `appfilter.xml`. A single `UI.refreshAfterDeferredData()` updates cards/badges and re-renders while preserving `renderedCount` and scroll position.
+- **Deferred:** scheduled after the first frame via `requestIdleCallback` (fallback `setTimeout`): graph datasets, optional stats, the low-quality report, and `appfilter.xml`. A single `UI.refreshAfterDeferredData()` updates cards/badges and re-renders while preserving `renderedCount` and scroll position.
 - **On demand:** `excluded_packages.json` is fetched and memoized by `Data.getDynamicMatches()`. Failures in optional datasets are non-fatal.
 
 ### Data Files
@@ -59,8 +59,8 @@ Excluded (non-goals):
 - `assets/iconsyouneedmost_emails.json`: source of email-based priority ranks. `scripts/sync_contributor_points.py` combines it with Lawnicons `contribution-points/contributors/*.txt` to generate `assets/iconsyouneedmost.json`.
 - `assets/contributor_points.json`: derived `earned` / `spent` / `boosted` / `balance` summary per contributor, used by the leaderboard. `boosted` counts the requests supported with points (active `spends` plus `fulfilled`; repeat app IDs count separately).
 - `assets/avatars/*.webp`: build-time original-size GitHub avatars keyed by contributor login, saved as WebP quality 100 by `scripts/sync_contributor_points.py` and displayed at 56x56 via CSS; a missing file falls back to the login initial.
-- `assets/qa_issues/review_issues.json`: low-quality badge and QA page.
-- `assets/qa_issues/review_pass.json`, `assets/qa_issues/svgs/`: build-time QA data/SVGs (not part of the dashboard startup).
+- `assets/low-quality-icons/low-quality-icons.json`: problem icon report copied from Lawnicons; powers the low-quality badge and QA page. The Lawnicons `Low Quality Icons` workflow owns the source data.
+- `assets/svgs/`: build-time mirror of Lawnicons SVGs (not part of the dashboard startup).
 - `assets/dead_links.json`: build-time input for `scripts/dump_play_info.py`, not fetched by the dashboard.
 - There is no `creation_odds.json` in the current pipeline.
 
@@ -215,7 +215,7 @@ Error Handling:
 
 - **Primary data:** `requests.json`.
 - **Filters:** `CONFIG.data.filters` defines load and display order; each filter needs a JSON file except synthesized `plan` and computed `unlabeled`.
-- **Analytics:** `sets_stats.json` (popularity), `domain_stats.json` (domain card/tooltips), `activity_stats.json` (activity card), `iconsyouneedmost.json` (priority chart/points sort), `fulfillment_history.json` (icons/day, TTF), `trending_baseline.json` (trending sort), `review_issues.json` (QA badge/page).
+- **Analytics:** `sets_stats.json` (popularity), `domain_stats.json` (domain card/tooltips), `activity_stats.json` (activity card), `iconsyouneedmost.json` (priority chart/points sort), `fulfillment_history.json` (icons/day, TTF), `trending_baseline.json` (trending sort), `low-quality-icons/low-quality-icons.json` (QA badge/page).
 - **Graphs:** `requests_graph.json` and `screens_graph.json` power geo prefixes, screen searches, and regex domain matching.
 - **Local UI persistence:** `localStorage` keys `lawnicons_contribution*`; selected rows are runtime-only.
 - **URL:** query parameters listed in section 2 act as environment state.
@@ -244,7 +244,7 @@ Error Handling:
 
 Allowed:
 - UI polish and M3 alignment.
-- New local-only Python scripts for data cleaning and QA.
+- New local-only Python scripts for data cleaning (QA data comes from Lawnicons).
 - New filter definitions: add the ID to `CONFIG.data.filters`, provide `assets/filters/<id>.json`, and update metadata/UI labels.
 
 Requires explicit approval:

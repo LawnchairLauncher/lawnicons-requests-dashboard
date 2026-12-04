@@ -77,7 +77,7 @@ const CONFIG = {
     assetsPath: 'extracted_images/',
     iconExtension: '.webp',
     filterPath: 'assets/filters/',
-    svgPath: 'assets/qa_issues/svgs/',
+    svgPath: 'assets/svgs/',
     homeScreensPath: 'assets/home_screens/entries.json',
     // Order matters for UI
     filters: [
@@ -2272,12 +2272,27 @@ const Data = {
     ]);
   },
 
+  /**
+   * Fetch the low-quality report and normalize it for the QA page.
+   * @returns {Promise<ReviewIssues[]>}
+   */
+  async fetchLowQualityIcons() {
+    const raw = /** @type {LowQualityReport | LowQualityIcon[]} */ (
+      await this.fetchJson(
+        'assets/low-quality-icons/low-quality-icons.json',
+        { icons: [] },
+      )
+    );
+    const icons = Array.isArray(raw) ? raw : (raw && raw.icons) || [];
+    return icons.map((icon) => ({
+      drawable: icon.file.replace(/\.svg$/, ''),
+      issues: icon.feedback,
+    }));
+  },
+
   /** Load low-quality review issues used by the tools badge. */
   async loadReviewIssues() {
-    App.state.lowQualityData = await this.fetchJson(
-      'assets/qa_issues/review_issues.json',
-      [],
-    );
+    App.state.lowQualityData = await this.fetchLowQualityIcons();
   },
 
   /**
@@ -4622,10 +4637,9 @@ const UI = {
     document.getElementById('mainCards')?.classList.add('is-hidden');
     App.dom.container.innerHTML = '';
 
-    fetch('assets/qa_issues/review_issues.json')
-      .then((r) => r.json())
+    Data.fetchLowQualityIcons()
       .then((d) => {
-        const data = /** @type {ReviewIssues[]} */ (d);
+        const data = d;
         App.state.lowQualityData = data;
         const count = data.length;
         App.dom.headerSubtitle.textContent = `${count} icon${
@@ -4654,13 +4668,18 @@ const UI = {
         data.forEach((item) => {
           const svgUrl =
             `${CONFIG.data.svgPath}${item.drawable}.svg`;
-          const issueList = item.issues.map((i) =>
-            `<div class="item-sub">${i}</div>`
-          ).join('');
+          const issueList = item.issues
+            .map((i) => `<div class="screen-card-description">${i}</div>`)
+            .join('');
           html += `
             <div class="library-icon-card qa-card" data-drawable="${item.drawable}" title="${item.issues.join('\n')}">
-              <img src="${svgUrl}" alt="${item.drawable}" loading="lazy" onerror="this.parentElement.remove()" />
-              <div class="qa-issues">${issueList}</div>
+              <div class="qa-icon-tile">
+                <img src="${svgUrl}" alt="${item.drawable}" loading="lazy" onerror="this.closest('.qa-card').remove()" />
+              </div>
+              <div class="screen-card-header qa-card-name">
+                <span>${item.drawable}</span>
+              </div>
+              <div class="qa-problems">${issueList}</div>
             </div>
           `;
         });

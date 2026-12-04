@@ -2,8 +2,8 @@ name: Prune Requests
 
 on:
   schedule:
-    # Run after the Lawnicons contributor-points job (03:00 UTC / 06:00 MSK).
-    - cron: '43 6 * * *'
+    # Run after the Lawnicons contributor-points and low-quality jobs.
+    - cron: '43 7 * * *'
       timezone: Europe/Moscow
   workflow_dispatch:
 
@@ -24,7 +24,7 @@ jobs:
           python-version: '3.13'
 
       - name: Install dependencies
-        run: pip install requests google-play-scraper lxml Pillow svgelements
+        run: pip install requests google-play-scraper lxml Pillow
 
       - name: Checkout Lawnicons
         uses: actions/checkout@v6
@@ -43,18 +43,27 @@ jobs:
       - name: Auto generate tags
         run: python scripts/generate_auto_tags.py src/assets/requests.json src/assets/filters src/assets/appfilter.xml
 
-      - name: Clone Lawnicons SVGs
+      - name: Sync low quality icon report
         run: |
-          git clone --depth 1 --filter=blob:none --sparse https://github.com/LawnchairLauncher/lawnicons.git lawnicons-temp
-          cd lawnicons-temp
-          git sparse-checkout set svgs
-          cd ..
-          mkdir -p src/assets/qa_issues/svgs
-          cp -r lawnicons-temp/svgs/* src/assets/qa_issues/svgs/
-          rm -rf lawnicons-temp
+          mkdir -p src/assets/low-quality-icons
+          branch="actions/low-quality-icons"
+          report="src/assets/low-quality-icons/low-quality-icons.json"
+          if git -C lawnicons ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
+            git -C lawnicons fetch --no-tags --depth=1 origin "$branch"
+            git -C lawnicons show FETCH_HEAD:low-quality-icons.json > "$report.tmp"
+            mv "$report.tmp" "$report"
+            echo "Using the accumulated report from $branch."
+          elif [ -f lawnicons/low-quality-icons.json ]; then
+            cp lawnicons/low-quality-icons.json "$report"
+            echo "Using the merged report from develop."
+          else
+            echo "Lawnicons does not publish low-quality-icons.json yet; keeping the existing copy."
+          fi
 
-      - name: Run incremental review
-        run: python scripts/incremental_review.py
+      - name: Sync Lawnicons SVGs
+        run: |
+          mkdir -p src/assets/svgs
+          rsync -a --delete lawnicons/svgs/ src/assets/svgs/
 
       - name: Commit and push changes
         run: |
