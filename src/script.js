@@ -6364,16 +6364,55 @@ const UI = {
     menu.showPopover();
 
     const w = menu.offsetWidth || 220;
-    let x = rect.left;
-    let y = rect.bottom + 4;
+    const h = menu.offsetHeight || 150;
+    const gap = 8;
+    const vw = innerWidth;
+    const vh = innerHeight;
+    const inLowQuality = !!(target.closest('.qa-container') &&
+      App.state.lowQualityActive);
 
-    if (x < 8) x = 8;
-    if (x + w > innerWidth - 8) x = innerWidth - w - 8;
-    if (y + 150 > innerHeight) y = rect.top - 150 - 4;
+    let x;
+    let y;
+    let origin = 'top left';
+
+    if (inLowQuality) {
+      const rightX = rect.right + gap;
+      const leftX = rect.left - w - gap;
+      const canRight = rightX + w <= vw - gap;
+      const canLeft = leftX >= gap;
+
+      if (canRight) {
+        x = rightX;
+        origin = 'left top';
+      } else if (canLeft) {
+        x = leftX;
+        origin = 'right top';
+      } else {
+        x = rect.left;
+        if (x + w > vw - gap) x = vw - w - gap;
+        if (x < gap) x = gap;
+        y = rect.bottom + gap;
+        if (y + h > vh - gap) y = rect.top - h - gap;
+        origin = 'top left';
+      }
+
+      if (y === undefined) {
+        y = rect.top;
+        if (y + h > vh - gap) y = vh - h - gap;
+        if (y < gap) y = gap;
+      }
+    } else {
+      x = rect.left;
+      y = rect.bottom + 4;
+      if (x < 8) x = 8;
+      if (x + w > vw - 8) x = vw - w - 8;
+      if (y + h > vh - 8) y = rect.top - h - 4;
+      if (y < 8) y = 8;
+    }
 
     menu.style.left = `${x}px`;
     menu.style.top = `${y}px`;
-    menu.style.transformOrigin = 'top left';
+    menu.style.transformOrigin = origin;
     menu.style.visibility = 'visible';
   },
 
