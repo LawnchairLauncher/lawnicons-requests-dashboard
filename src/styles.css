@@ -1585,11 +1585,6 @@ select:hover,
   gap: var(--space-xs);
 }
 
-.qa-filter-clear {
-  padding: 0 var(--space-md);
-  flex-shrink: 0;
-}
-
 .qa-empty {
   grid-column: 1 / -1;
   padding: var(--space-lg);
