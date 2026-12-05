@@ -2279,7 +2279,7 @@ const Data = {
   async fetchLowQualityIcons() {
     const raw = /** @type {LowQualityReport | LowQualityIcon[]} */ (
       await this.fetchJson(
-        'assets/low-quality-icons/low-quality-icons.json',
+        'assets/low-quality-icons.json',
         { icons: [] },
       )
     );

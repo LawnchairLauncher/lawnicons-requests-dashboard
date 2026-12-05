@@ -59,7 +59,7 @@ Excluded (non-goals):
 - `assets/iconsyouneedmost_emails.json`: source of email-based priority ranks. `scripts/sync_contributor_points.py` combines it with Lawnicons `contribution-points/contributors/*.txt` to generate `assets/iconsyouneedmost.json`.
 - `assets/contributor_points.json`: derived `earned` / `spent` / `boosted` / `balance` summary per contributor, used by the leaderboard. `boosted` counts the requests supported with points (active `spends` plus `fulfilled`; repeat app IDs count separately).
 - `assets/avatars/*.webp`: build-time original-size GitHub avatars keyed by contributor login, saved as WebP quality 100 by `scripts/sync_contributor_points.py` and displayed at 56x56 via CSS; a missing file falls back to the login initial.
-- `assets/low-quality-icons/low-quality-icons.json`: problem icon report copied from Lawnicons; powers the low-quality badge and QA page. The Lawnicons `Low Quality Icons` workflow owns the source data.
+- `assets/low-quality-icons.json`: problem icon report copied from Lawnicons; powers the low-quality badge and QA page. The Lawnicons `Low Quality Icons` workflow owns the source data.
 - `assets/svgs/`: build-time mirror of Lawnicons SVGs (not part of the dashboard startup).
 - `assets/dead_links.json`: build-time input for `scripts/dump_play_info.py`, not fetched by the dashboard.
 - There is no `creation_odds.json` in the current pipeline.
@@ -215,7 +215,7 @@ Error Handling:
 
 - **Primary data:** `requests.json`.
 - **Filters:** `CONFIG.data.filters` defines load and display order; each filter needs a JSON file except synthesized `plan` and computed `unlabeled`.
-- **Analytics:** `sets_stats.json` (popularity), `domain_stats.json` (domain card/tooltips), `activity_stats.json` (activity card), `iconsyouneedmost.json` (priority chart/points sort), `fulfillment_history.json` (icons/day, TTF), `trending_baseline.json` (trending sort), `low-quality-icons/low-quality-icons.json` (QA badge/page).
+- **Analytics:** `sets_stats.json` (popularity), `domain_stats.json` (domain card/tooltips), `activity_stats.json` (activity card), `iconsyouneedmost.json` (priority chart/points sort), `fulfillment_history.json` (icons/day, TTF), `trending_baseline.json` (trending sort), `low-quality-icons.json` (QA badge/page).
 - **Graphs:** `requests_graph.json` and `screens_graph.json` power geo prefixes, screen searches, and regex domain matching.
 - **Local UI persistence:** `localStorage` keys `lawnicons_contribution*`; selected rows are runtime-only.
 - **URL:** query parameters listed in section 2 act as environment state.

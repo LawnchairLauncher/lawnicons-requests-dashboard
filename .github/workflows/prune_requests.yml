@@ -45,9 +45,8 @@ jobs:
 
       - name: Sync low quality icon report
         run: |
-          mkdir -p src/assets/low-quality-icons
           branch="actions/low-quality-icons"
-          report="src/assets/low-quality-icons/low-quality-icons.json"
+          report="src/assets/low-quality-icons.json"
           if git -C lawnicons ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
             git -C lawnicons fetch --no-tags --depth=1 origin "$branch"
             git -C lawnicons show FETCH_HEAD:low-quality-icons.json > "$report.tmp"
