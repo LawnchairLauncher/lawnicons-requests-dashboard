@@ -29,7 +29,7 @@ Excluded (non-goals):
 - **Server-side validation:** none; run locally with any static server, e.g. `python3 -m http.server 8765 --directory src`.
 
 ### High-Level Structure
-- **Bootstrap:** `src/index.html` loads `lint_icons.js` and `script.js`. `Data.init()` runs immediately; `UI.init()` performs the first render.
+- **Bootstrap:** `src/index.html` loads `script.js`. `Data.init()` runs immediately; `UI.init()` performs the first render.
 - **Data Layer:** `App.data` holds `requests.json` apps. Auxiliary datasets are split into critical and deferred phases (see below).
 - **State Layer:** Runtime state is centralized in `App.state` with lookup maps, derived indices, analytics tables, and URL-backed UI mode.
 - **Namespace Layer:** Top-level objects: `App`, `Utils`, `Templates`, `Components`, `Actions`, `Data`, `UI`. `Components` contains `Toast` and `Tooltip`. `Heuristics` is currently a placeholder.
@@ -59,7 +59,7 @@ Excluded (non-goals):
 - `assets/iconsyouneedmost_emails.json`: source of email-based priority ranks. `scripts/sync_contributor_points.py` combines it with Lawnicons `contribution-points/contributors/*.txt` to generate `assets/iconsyouneedmost.json`.
 - `assets/contributor_points.json`: derived `earned` / `spent` / `boosted` / `balance` summary per contributor, used by the leaderboard. `boosted` counts the requests supported with points (active `spends` plus `fulfilled`; repeat app IDs count separately).
 - `assets/avatars/*.webp`: build-time original-size GitHub avatars keyed by contributor login, saved as WebP quality 100 by `scripts/sync_contributor_points.py` and displayed at 56x56 via CSS; a missing file falls back to the login initial.
-- `assets/low-quality-icons.json`: problem icon report copied from Lawnicons; powers the low-quality badge and QA page. The Lawnicons `Low Quality Icons` workflow owns the source data.
+- `assets/low-quality-icons.json`: problem icon report copied from Lawnicons; powers the low-quality badge and QA page. Each icon entry carries machine rule IDs (`problems`), human-readable labels (`problem_names`), and detailed linter `feedback`. The Lawnicons `Low Quality Icons` workflow owns the source data.
 - `assets/svgs/`: build-time mirror of Lawnicons SVGs (not part of the dashboard startup).
 - `assets/dead_links.json`: build-time input for `scripts/dump_play_info.py`, not fetched by the dashboard.
 - There is no `creation_odds.json` in the current pipeline.
@@ -116,7 +116,8 @@ Each filter file is an object with `label`, `description`, and an array under th
 | `sort` | Any key from `UI.sortOptions`; screens view uses `UI.screenSortOptions`, and `tab=top-icon-creators` uses `UI.contributorSortOptions` |
 | `regex` | `1` enables regex mode |
 | `filters` | Comma-separated active filter IDs |
-| `page` | `low-quality-icons`, `contribution-plan`, `icon-review` |
+| `problem` | Comma-separated problem rule IDs filtered on the low-quality page |
+| `page` | `low-quality-icons`, `contribution-plan` |
 | `tab` | `requests` (default), `top-icon-creators`, or `homescreens` |
 
 There is no `geo` URL parameter. Geo information is derived from `requests_graph` into `App.state._geoPrefixById` and shown as row prefixes; there is no separate geo-batch mode.
@@ -124,10 +125,9 @@ There is no `geo` URL parameter. Geo information is derived from `requests_graph
 ### UI Modes
 - **Main tabs:** `requests`, `top-icon-creators`, and `homescreens`. `view=screens` also selects the screens presentation. The points tab renders a sortable leaderboard from `assets/contributor_points.json`, defaulting to `earned-desc`; the contributor cell shows the nick over `earned / 5` icons, and `Boosted` shows the number of requests supported with points. The leading position is the rank by balance and stays fixed when another column is sorted. Rows link to the contributor's GitHub profile and show a build-time avatar with an initial fallback.
 - **Views:** `list`, `grid`, `screens` (separate `screenSort` state).
-- **Tool pages:** low-quality QA, contribution plan, icon review. These replace the main content; `page` records the active one.
+- **Tool pages:** low-quality QA and contribution plan. These replace the main content; `page` records the active one.
 - **Contribution plan:** stored in `localStorage` keys `lawnicons_contribution`, `lawnicons_contribution_overrides`, `lawnicons_contribution_active`; entries receive the `plan` tag.
 - **Bundle action mode:** `App.state.actionMode` is `new` (include `_icons/` in ZIP) or `link` (metadata only).
-- **Icon review:** uses the browser port `src/lint_icons.js` (rules C01, C05, C06, C07, O01) and allows importing an `appfilter.xml`.
 
 ### Dependency Rules
 Allowed:
@@ -207,7 +207,7 @@ Error Handling:
   - Verify plain search, invalid regex, `scr-N`, and graph-backed domain regex queries.
   - Verify deferred data refresh preserves selection, already-rendered rows, and scroll position.
   - Verify screens view sorting, home-screen cards/images, and tab switching.
-  - Verify low-quality badge, contribution plan persistence/import, and icon-review linting.
+  - Verify low-quality badge, contribution plan persistence/import.
   - Verify ZIP contents for both flows (`new` and `link` in the selection flow) and matching filenames in `_icons/`, `appfilter.xml`, and `icontool_commands.txt`.
   - Verify popovers, horizontal scroll, and touch targets below 640px.
 

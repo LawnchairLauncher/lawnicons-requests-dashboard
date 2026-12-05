@@ -411,6 +411,8 @@ const App = {
 
     actionMode: 'new',
     lowQualityActive: false,
+    /** Selected rule IDs used by the low-quality page filters. */
+    lowQualityFilters: new Set(),
     contributionActive: false,
     contribution: [],
     contributionOverrides: {},
@@ -2284,10 +2286,22 @@ const Data = {
       )
     );
     const icons = Array.isArray(raw) ? raw : (raw && raw.icons) || [];
-    return icons.map((icon) => ({
-      drawable: icon.file.replace(/\.svg$/, ''),
-      issues: icon.feedback,
-    }));
+    return icons.map((icon) => {
+      let feedback = Array.isArray(icon.feedback) ? icon.feedback : [];
+      // Mirror lint_icons.py: prefer the aggregate "fill: yes" message and
+      // drop the implicit-fill detail when both are reported.
+      if (feedback.includes('fill: yes')) {
+        feedback = feedback.filter((line) => line !== 'fill: implicit black');
+      }
+      return {
+        drawable: icon.file.replace(/\.svg$/, ''),
+        issues: feedback,
+        problems: Array.isArray(icon.problems) ? icon.problems : [],
+        problemNames: Array.isArray(icon.problem_names)
+          ? icon.problem_names
+          : [],
+      };
+    });
   },
 
   /** Load low-quality review issues used by the tools badge. */
@@ -2718,9 +2732,12 @@ const Data = {
         App.state.lowQualityActive = true;
       } else if (page === 'contribution-plan') {
         App.state.contributionActive = true;
-      } else if (page === 'icon-review') {
-        App.state.iconReviewActive = true;
       }
+    }
+    if (params.has('problem') && App.state.lowQualityActive) {
+      params.get('problem')?.split(',').forEach((code) => {
+        if (code) App.state.lowQualityFilters.add(code);
+      });
     }
     if (params.has('tab')) {
       const t = params.get('tab');
@@ -2776,10 +2793,14 @@ const Data = {
       params.set('page', 'low-quality-icons');
     } else if (App.state.contributionActive) {
       params.set('page', 'contribution-plan');
-    } else if (App.state.iconReviewActive) {
-      params.set('page', 'icon-review');
     } else {
       params.delete('page');
+    }
+
+    if (s.lowQualityActive && s.lowQualityFilters.size > 0) {
+      params.set('problem', Array.from(s.lowQualityFilters).sort().join(','));
+    } else {
+      params.delete('problem');
     }
 
     if (s.activeTab !== 'requests') params.set('tab', s.activeTab);
@@ -2884,7 +2905,6 @@ const UI = {
 
     document.getElementById('lowQualityBackBtn')?.remove();
     document.getElementById('contributionBackBtn')?.remove();
-    document.getElementById('iconReviewBackBtn')?.remove();
 
     document.querySelector('.header-icon')?.classList.remove('is-hidden');
     document.getElementById('search-wrapper')?.classList.remove('is-hidden');
@@ -3002,14 +3022,9 @@ const UI = {
       Data.syncUrlState();
     });
 
-    document.getElementById('toolsIconReview')?.addEventListener('click', () => {
-      App.state.iconReviewActive = true;
-      this.render();
-      Data.syncUrlState();
-    });
-
     document.getElementById('toolsLowQuality')?.addEventListener('click', () => {
       App.state.lowQualityActive = true;
+      App.state.lowQualityFilters.clear();
       this.render();
       Data.syncUrlState();
     });
@@ -3532,6 +3547,25 @@ const UI = {
           return;
         }
 
+        if (action === 'low-quality-filter-toggle') {
+          const code = actionEl.dataset.problem;
+          if (!code) return;
+          const filters = App.state.lowQualityFilters;
+          if (filters.has(code)) filters.delete(code);
+          else filters.add(code);
+          this.renderLowQualityResults();
+          Data.syncUrlState();
+          return;
+        }
+
+        if (action === 'low-quality-filter-clear') {
+          if (App.state.lowQualityFilters.size === 0) return;
+          App.state.lowQualityFilters.clear();
+          this.renderLowQualityResults();
+          Data.syncUrlState();
+          return;
+        }
+
         if (action === 'regex-suggestion') {
           const value = actionEl.dataset.value;
           if (!value) return;
@@ -3610,7 +3644,6 @@ const UI = {
       const libraryCard =
         /** @type {HTMLElement} */ (target.closest('.library-icon-card'));
       if (libraryCard) {
-        if (libraryCard.closest('#iconReviewResults')) return;
         e.stopPropagation();
         const drawable = libraryCard.dataset.drawable;
         const icon = App.state.existingIcons.find((i) =>
@@ -3869,12 +3902,6 @@ const UI = {
       return;
     }
 
-    if (App.state.iconReviewActive) {
-      document.getElementById('sectionTitle')?.classList.add('is-hidden');
-      this.renderIconReview();
-      return;
-    }
-
     if (App.state.contributionActive) {
       document.getElementById('sectionTitle')?.classList.add('is-hidden');
       await this.renderContributionMode();
@@ -3977,7 +4004,6 @@ const UI = {
     const s = App.state;
     const isList =
       !s.lowQualityActive &&
-      !s.iconReviewActive &&
       !s.contributionActive &&
       s.activeTab === 'requests' &&
       s.view !== 'screens';
@@ -4606,6 +4632,7 @@ const UI = {
       if (newLowQABack) {
         newLowQABack.onclick = () => {
           App.state.lowQualityActive = false;
+          App.state.lowQualityFilters.clear();
           this.render();
           Data.syncUrlState();
         };
@@ -4638,22 +4665,12 @@ const UI = {
     App.dom.container.innerHTML = '';
 
     Data.fetchLowQualityIcons()
-      .then((d) => {
-        const data = d;
+      .then((data) => {
         App.state.lowQualityData = data;
-        const count = data.length;
-        App.dom.headerSubtitle.textContent = `${count} icon${
-          count !== 1 ? 's' : ''
-        }`;
         if (data.length === 0) {
           App.state.lowQualityActive = false;
           Components.Toast.show('All existing icons look good.');
           this.render();
-          return;
-        }
-
-        if (count === 0) {
-          App.dom.container.innerHTML = '';
           return;
         }
 
@@ -4664,41 +4681,130 @@ const UI = {
             a.drawable.localeCompare(b.drawable),
         );
 
-        let html = `
-          <div class="card add-home-screen-card qa-card-info">
-            <div class="card-header">
-              <span class="card-title">False positives</span>
-            </div>
-            <div class="card-sub">This section contains a small percentage of false positives. Please verify each issue before updating an icon to avoid unnecessary changes.</div>
-          </div>
-        `;
-        data.forEach((item) => {
-          const svgUrl =
-            `${CONFIG.data.svgPath}${item.drawable}.svg`;
-          const issueList = item.issues
-            .map((i) => `<div class="screen-card-description">${i}</div>`)
-            .join('');
-          html += `
-            <div class="library-icon-card qa-card" data-drawable="${item.drawable}" title="${item.issues.join('\n')}">
-              <div class="qa-icon-tile">
-                <img src="${svgUrl}" alt="${item.drawable}" loading="lazy" onerror="this.closest('.qa-card').remove()" />
-              </div>
-              <div class="screen-card-header qa-card-name">
-                <span>${item.drawable}</span>
-              </div>
-              <div class="qa-problems">${issueList}</div>
-            </div>
-          `;
-        });
-
-        App.dom.container.innerHTML = html;
-        App.dom.container.className = 'qa-container';
+        this.renderLowQualityResults();
       })
       .catch(() => {
         App.state.lowQualityData = [];
         App.dom.headerSubtitle.textContent = '0 icons';
         UI.updateLowQualityBadge();
       });
+  },
+
+  /**
+   * Build the problem filters from the loaded report.
+   * @returns {{ code: string, label: string, count: number }[]}
+   */
+  getLowQualityProblemFilters() {
+    const data = App.state.lowQualityData || [];
+    /** @type {Map<string, { code: string, label: string, count: number }>} */
+    const filters = new Map();
+    data.forEach((item) => {
+      /** @type {Set<string>} */
+      const seen = new Set();
+      item.problems.forEach((code, index) => {
+        if (!code || seen.has(code)) return;
+        seen.add(code);
+        const existing = filters.get(code);
+        if (existing) {
+          existing.count++;
+        } else {
+          filters.set(code, {
+            code,
+            label: item.problemNames[index] || code,
+            count: 1,
+          });
+        }
+      });
+    });
+    /** @type {Record<string, number>} */
+    const prefixOrder = { C: 0, Q: 1, O: 2 };
+    /** @param {string} code */
+    const rank = (code) => {
+      const prefix = code.charAt(0);
+      const number = Number.parseInt(code.slice(1), 10) || 0;
+      return { prefix: prefixOrder[prefix] ?? 3, number };
+    };
+    return Array.from(filters.values()).sort((a, b) => {
+      const aRank = rank(a.code);
+      const bRank = rank(b.code);
+      return aRank.prefix - bRank.prefix ||
+        aRank.number - bRank.number ||
+        a.code.localeCompare(b.code);
+    });
+  },
+
+  renderLowQualityResults() {
+    const data = App.state.lowQualityData || [];
+    const active = App.state.lowQualityFilters;
+    const filters = this.getLowQualityProblemFilters();
+    const available = new Set(filters.map((filter) => filter.code));
+    Array.from(active).forEach((code) => {
+      if (!available.has(code)) active.delete(code);
+    });
+
+    const filtered = active.size === 0 ? data : data.filter((item) => {
+      return Array.from(active).every((code) =>
+        item.problems.includes(code)
+      );
+    });
+
+    const filterButtons = filters.map((filter) => {
+      const isActive = active.has(filter.code);
+      const activeClass = isActive ? ' active' : '';
+      return `
+        <button type="button" class="chip tag qa-filter-chip${activeClass}" data-action="low-quality-filter-toggle" data-problem="${filter.code}" aria-pressed="${isActive}">
+          <span>${filter.label}</span>
+        </button>
+      `;
+    }).join('');
+
+    const clearButton = active.size > 0
+      ? `<button type="button" class="chip qa-filter-clear" data-action="low-quality-filter-clear">Clear filters</button>`
+      : '';
+
+    let html = `
+      <div class="card add-home-screen-card qa-card-info">
+        <div class="card-header">
+          <span class="card-title">False positives</span>
+        </div>
+        <div class="card-sub">This section contains a small percentage of false positives. Please verify each issue before updating an icon to avoid unnecessary changes.</div>
+      </div>
+      <div class="qa-filter-bar">
+        <div class="qa-filter-chips">${filterButtons}</div>
+        ${clearButton}
+      </div>
+    `;
+
+    if (filtered.length === 0) {
+      html +=
+        `<div class="qa-empty">No icons match the selected filters.</div>`;
+    }
+
+    filtered.forEach((item) => {
+      const svgUrl =
+        `${CONFIG.data.svgPath}${item.drawable}.svg`;
+      const issueList = item.issues
+        .map((issue) => `<div class="screen-card-description">${issue}</div>`)
+        .join('');
+      html += `
+        <div class="library-icon-card qa-card" data-drawable="${item.drawable}" title="${item.issues.join('\n')}">
+          <div class="qa-icon-tile">
+            <img src="${svgUrl}" alt="${item.drawable}" loading="lazy" onerror="this.closest('.qa-card').remove()" />
+          </div>
+          <div class="screen-card-header qa-card-name">
+            <span>${item.drawable}</span>
+          </div>
+          <div class="qa-problems">${issueList}</div>
+        </div>
+      `;
+    });
+
+    App.dom.container.innerHTML = html;
+    App.dom.container.className = 'qa-container';
+    const total = data.length;
+    App.dom.headerSubtitle.textContent = active.size > 0
+      ? `${filtered.length} of ${total} icon${total !== 1 ? 's' : ''}`
+      : `${total} icon${total !== 1 ? 's' : ''}`;
   },
 
   updateLowQualityBadge() {
@@ -4708,200 +4814,6 @@ const UI = {
     if (toolsLowQualityCount) {
       toolsLowQualityCount.textContent = count > 0 ? count.toString() : '';
     }
-  },
-
-  renderIconReview() {
-    document.querySelector('.header-icon')?.classList.add('is-hidden');
-    document.querySelector('.controls')?.classList.add('is-hidden');
-    document.getElementById('iconLibraryResults')?.classList.add('is-hidden');
-    document.getElementById('search-wrapper')?.classList.add('is-hidden')
-    document.querySelector('.header')?.classList.add('header-compact');
-    document.getElementById('mainTabs')?.classList.add('is-hidden');
-    App.dom.screenSortBtn.classList.add('is-hidden');
-    App.dom.listHeader.style.display = 'none';
-    App.dom.sentinel.style.display = 'none';
-
-    App.dom.header.textContent = 'Icon review';
-    App.dom.headerSubtitle.textContent = 'Beta • Core checks only';
-    App.dom.sbBar.classList.remove('visible');
-    App.dom.container.className = '';
-
-    if (!document.getElementById('iconReviewBackBtn')) {
-      document.querySelector('.header-left')?.insertAdjacentHTML('afterbegin', `
-        <button class="header-link back-btn" id="iconReviewBackBtn" title="Back to requests">
-          <svg><use href="#ic-arrow-back"/></svg>
-        </button>
-      `);
-      document.getElementById('iconReviewBackBtn')?.addEventListener('click', () => {
-        App.state.iconReviewActive = false;
-        this.render();
-        Data.syncUrlState();
-      });
-    }
-
-    document.getElementById('mainCards')?.classList.add('is-hidden');
-
-    const headerRight = document.querySelector('.header-right');
-    if (headerRight) {
-      headerRight.querySelectorAll('a').forEach(a => a.classList.add('is-hidden'));
-      if (!document.getElementById('guidesLink')) {
-        headerRight.insertAdjacentHTML('afterbegin', `
-          <a id="guidesLink" href="https://github.com/LawnchairLauncher/lawnicons/blob/develop/CONTRIBUTING.md#contributing-icons-tldr" class="header-link" title="Design guidelines" target="_blank" rel="noopener">
-            <svg><use href="#ic-guides"/></svg>
-          </a>
-        `);
-      } else {
-        document.getElementById('guidesLink')?.classList.remove('is-hidden');
-      }
-    }    
-
-    App.dom.container.innerHTML = `
-      <div id="iconReviewDrop" class="empty-state">
-        <svg><use href="#ic-upload"/></svg>
-        <h3>Drop SVGs</h3>
-      </div>
-      <div id="iconReviewResults" class="qa-container"></div>
-    `;
-
-    const hasFiles = (App.state._iconReviewFiles?.length > 0) || (document.getElementById('iconReviewResults')?.querySelectorAll('.qa-card').length > 0);
-
-    if (hasFiles) {
-      document.getElementById('iconReviewDrop')?.classList.add('is-hidden');
-      const clearBtn = document.createElement('button');
-      clearBtn.id = 'iconReviewClearBtn';
-      clearBtn.className = 'sb-action-btn sb-action-btn-icon contribution-clear-btn';
-      clearBtn.title = 'Remove all';
-      clearBtn.style.cssText = 'position:fixed; bottom:var(--space-xxl); left:var(--space-xxl); z-index:900;';
-      clearBtn.innerHTML = '<svg><use href="#ic-remove"/></svg>';
-      clearBtn.addEventListener('click', () => {
-        const resultsContainer = document.getElementById('iconReviewResults');
-        if (resultsContainer) resultsContainer.innerHTML = '';
-        const dropZone = document.getElementById('iconReviewDrop');
-        if (dropZone) dropZone.classList.remove('is-hidden');
-        clearBtn.remove();
-      });
-      App.dom.container.appendChild(clearBtn);
-    }
-
-    const dropZone = document.getElementById('iconReviewDrop');
-
-    let overlay = document.getElementById('iconReviewOverlay');
-    if (!overlay) {
-      overlay = document.createElement('div');
-      overlay.id = 'iconReviewOverlay';
-      overlay.className = 'icon-review-overlay';
-      overlay.innerHTML = `<svg><use href="#ic-upload"/></svg><span>Drop SVGs</span>`;
-      document.body.appendChild(overlay);
-    }
-
-    const fileInput = document.getElementById('iconReviewInput');
-    const resultsContainer = document.getElementById('iconReviewResults');
-
-    fileInput?.addEventListener('change', () => {
-      if (fileInput.files) this.handleIconReviewFiles(fileInput.files);
-    });
-
-    document.addEventListener('dragover', (e) => {
-      if (!App.state.iconReviewActive) return;
-      e.preventDefault();
-      overlay.style.display = 'flex';
-      const dropZone = document.getElementById('iconReviewDrop');
-      if (dropZone) dropZone.classList.add('is-hidden');
-    });
-
-    document.addEventListener('dragleave', (e) => {
-      if (!App.state.iconReviewActive) return;
-      if (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight) {
-        overlay.style.display = 'none';
-        const dropZone = document.getElementById('iconReviewDrop');
-        const hasCards = document.getElementById('iconReviewResults')?.querySelectorAll('.qa-card').length > 0;
-        if (dropZone && !hasCards) dropZone.classList.remove('is-hidden');
-      }
-    });
-
-    overlay.addEventListener('drop', (e) => {
-      e.preventDefault();
-      overlay.style.display = 'none';
-      if (e.dataTransfer?.files) {
-        this.handleIconReviewFiles(e.dataTransfer.files);
-        const dropZoneAfter = document.getElementById('iconReviewDrop');
-        if (dropZoneAfter) dropZoneAfter.classList.add('is-hidden');
-      }
-    });
-
-    document.getElementById('iconReviewClearBtn')?.addEventListener('click', () => {
-      if (resultsContainer) resultsContainer.innerHTML = '';
-      const dropZone = document.getElementById('iconReviewDrop');
-      if (dropZone) dropZone.classList.remove('is-hidden');
-      document.getElementById('iconReviewClearBtn')?.remove();
-    });    
-  },
-
-  handleIconReviewFiles(files) {
-    const resultsContainer = document.getElementById('iconReviewResults');
-    if (!resultsContainer) return;
-
-    Array.from(files).forEach(file => {
-      if (!file.name.endsWith('.svg')) return;
-      
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const content = e.target?.result;
-        if (typeof content !== 'string') return;
-        
-        const drawable = file.name.replace('.svg', '');
-        const existingCard = resultsContainer.querySelector(`.qa-card[data-drawable="${drawable}"]`);
-        if (existingCard) existingCard.remove();
-        const issues = this.reviewSingleSvg(content);
-        
-        const card = document.createElement('div');
-        card.className = 'library-icon-card qa-card';
-        card.dataset.drawable = drawable;
-        card.title = drawable;
-        
-        if (issues.length > 0) {
-          const issueList = issues.map(i => `<div class="item-sub">${i}</div>`).join('');
-          card.innerHTML = `
-            <img src="data:image/svg+xml;base64,${btoa(content)}" alt="${drawable}" loading="lazy" />
-            <div class="qa-filename">${drawable}</div>
-            <div class="qa-issues">${issueList}</div>
-          `;
-        } else {
-          card.innerHTML = `
-            <img src="data:image/svg+xml;base64,${btoa(content)}" alt="${drawable}" loading="lazy" />
-            <div class="qa-filename">${drawable}</div>
-            <div class="qa-issues"><div class="item-sub" style="color:var(--on-pine-container)">Pass</div></div>
-          `;
-        }
-        
-        resultsContainer.appendChild(card);
-        const dropZone = document.getElementById('iconReviewDrop');
-        if (dropZone) dropZone.classList.add('is-hidden');
-
-        let clearBtn = document.getElementById('iconReviewClearBtn');
-        if (!clearBtn) {
-          clearBtn = document.createElement('button');
-          clearBtn.id = 'iconReviewClearBtn';
-          clearBtn.className = 'sb-action-btn sb-action-btn-icon contribution-clear-btn';
-          clearBtn.title = 'Remove all';
-          clearBtn.style.cssText = 'position:fixed; bottom:var(--space-xxl); left:var(--space-xxl); z-index:900;';
-          clearBtn.innerHTML = '<svg><use href="#ic-remove"/></svg>';
-          clearBtn.addEventListener('click', () => {
-            const rc = document.getElementById('iconReviewResults');
-            if (rc) rc.innerHTML = '';
-            const dz = document.getElementById('iconReviewDrop');
-            if (dz) dz.classList.remove('is-hidden');
-            clearBtn.remove();
-          });
-          App.dom.container.appendChild(clearBtn);
-        }        
-      };
-      reader.readAsText(file);
-    });
-  },
-
-  reviewSingleSvg(content) {
-    return lintSVG(content);
   },
 
   async renderContributionMode() {
@@ -5303,7 +5215,7 @@ const UI = {
     if (!overlay) {
       overlay = document.createElement('div');
       overlay.id = 'contributionOverlay';
-      overlay.className = 'icon-review-overlay';
+      overlay.className = 'file-drop-overlay';
       overlay.innerHTML = `<svg><use href="#ic-upload"/></svg><span>Drop appfilter.xml</span>`;
       document.body.appendChild(overlay);
     }

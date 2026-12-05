@@ -1300,9 +1300,9 @@ select:hover,
   text-align: right;
 }
 
-/* Icon review */
+/* File drop overlay */
 
-.icon-review-overlay {
+.file-drop-overlay {
   position: fixed;
   inset: 0;
   z-index: 999;
@@ -1319,14 +1319,14 @@ select:hover,
   font-weight: 600;
 }
 
-.icon-review-overlay svg {
+.file-drop-overlay svg {
   width: 48px;
   height: 48px;
   color: var(--primary);
   margin-bottom: var(--space-sm);
 }
 
-.icon-review-overlay span {
+.file-drop-overlay span {
   font-size: 20px;
   font-weight: 600;
   color: var(--on-surface);
@@ -1457,8 +1457,7 @@ select:hover,
 
 
 #contributionBackBtn,
-#lowQualityBackBtn,
-#iconReviewBackBtn {
+#lowQualityBackBtn {
   border: none;
   cursor: pointer;
   width: 48px;
@@ -1488,13 +1487,6 @@ select:hover,
   cursor: pointer;
   transition: background 0.2s;
   box-sizing: border-box;
-}
-
-#iconReviewResults .library-icon-card img {
-  filter: none;
-  background: var(--inverse-surface);
-  border-radius: var(--shape-small);
-  padding: var(--space-sm);
 }
 
 .qa-container .library-icon-card:hover {
@@ -1569,6 +1561,43 @@ select:hover,
   gap: var(--space-xs);
   width: 100%;
   text-align: left;
+}
+
+.qa-filter-bar {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.qa-filter-chips {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.qa-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.qa-filter-clear {
+  padding: 0 var(--space-md);
+  flex-shrink: 0;
+}
+
+.qa-empty {
+  grid-column: 1 / -1;
+  padding: var(--space-lg);
+  border-radius: var(--shape-small);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-size: 14px;
+  text-align: center;
 }
 
 .qa-issues {

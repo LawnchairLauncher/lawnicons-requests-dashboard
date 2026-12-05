@@ -152,13 +152,19 @@ declare global {
 
   interface ReviewIssues {
     drawable: string;
+    /** Detailed linter feedback lines shown on the card. */
     issues: string[];
+    /** Machine rule IDs used by filters, e.g. "C10". */
+    problems: string[];
+    /** Human-readable rule labels aligned with `problems`. */
+    problemNames: string[];
   }
 
   interface LowQualityIcon {
     file: string;
     group?: string;
     problems?: string[];
+    problem_names?: string[];
     feedback: string[];
   }
 
@@ -213,6 +219,8 @@ declare global {
     actionMode: 'new' | string;
     /** Toggle state for rendering low-quality or performance-optimized views. */
     lowQualityActive: boolean;
+    /** Selected rule IDs used by the low-quality page filters. */
+    lowQualityFilters: Set<string>;
     /** Toggle state indicating if the contribution workflow is active. */
     contributionActive: boolean;
     /** List of pending or current user contributions. */
