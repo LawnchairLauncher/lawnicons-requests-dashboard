@@ -1,4 +1,6 @@
 // @ts-check
+/// <reference path="./types.d.ts" />
+/// <reference path="./fflate.d.ts" />
 /** @type {typeof import('fflate') | undefined} */
 let fflate = /** @type {* & {fflate: any}} */ (window).fflate;
 
@@ -40,19 +42,6 @@ function loadFflate() {
 }
 
 /** @typedef {[string, number, number, number, number, number]} DomainEntry */
-
-/**
- * @typedef {Object} AppEntry
- * @property {string} componentName
- * @property {string} label
- * @property {string} drawable
- * @property {number} requestCount
- * @property {number} firstAppearance
- * @property {number} lastRequested
- * @property {string} [installs]
- * @property {number} [roi_score]
- * @property {string} [priority]
- */
 
 /**
  * LAWNICONS REQUEST DASHBOARD
@@ -417,11 +406,15 @@ const App = {
     contribution: [],
     contributionOverrides: {},
     homeScreensData: [],
+    homeRenderId: 0,
     existingSvgs: new Map(),
     setsStats: {},
     domainStats: {},
     domainStatsMode: 'requests',
     activityStats: [],
+    iconsPerDay: null,
+    iconsPerDayCount: 0,
+    iconsPerDaySpan: 0,
     prioritiesData: {},
     /** @type {Record<string, ContributorPoints>} */
     contributorPoints: {},
@@ -771,9 +764,11 @@ const Templates = {
           const count = points.count || 0;
           const suffixes = { '5': '1st', '4': '2nd', '3': '3rd', '2': '4th', '1': '5th' };
           
-          const parts = ['5', '4', '3', '2', '1']
-            .filter(k => points[k] > 0)
-            .map(k => `${points[k]} for ${suffixes[/** @type {keyof typeof suffixes} */ (k)]}`);
+          /** @type {('5' | '4' | '3' | '2' | '1')[]} */
+          const ranks = ['5', '4', '3', '2', '1'];
+          const parts = ranks
+            .filter(k => (points[k] || 0) > 0)
+            .map(k => `${points[k]} for ${suffixes[k]}`);
             
           const details = parts.length > 0 ? parts.join(', ') : 'No votes';
             
@@ -2449,6 +2444,9 @@ const Data = {
     App.state._geoPrefixById = prefixes;
   },
 
+  /**
+   * @returns {Promise<string[]>}
+   */
   async getDynamicMatches() {
     // Reuse App.data: the old implementation re-fetched the 11 MB requests.json
     // on every render, even though it is already loaded during init().
@@ -2639,8 +2637,12 @@ const Data = {
         'roi-desc': (a, b) => (b.roi_score || 0) - (a.roi_score || 0),
         'roi-asc': (a, b) => (a.roi_score || 0) - (b.roi_score || 0),
         'points-desc': (a, b) => {
-          const pA = App.state.prioritiesData?.[a.componentName] || {};
-          const pB = App.state.prioritiesData?.[b.componentName] || {};
+          /** @type {PriorityVotes} */
+          const pA = App.state.prioritiesData?.[a.componentName] ||
+            { sum: 0, count: 0 };
+          /** @type {PriorityVotes} */
+          const pB = App.state.prioritiesData?.[b.componentName] ||
+            { sum: 0, count: 0 };
           
           // 1. Number of 5s
           const fivesA = pA['5'] || 0;
@@ -2656,8 +2658,12 @@ const Data = {
           return (pB.sum || 0) - (pA.sum || 0);
         },
         'points-asc': (a, b) => {
-          const pA = App.state.prioritiesData?.[a.componentName] || {};
-          const pB = App.state.prioritiesData?.[b.componentName] || {};
+          /** @type {PriorityVotes} */
+          const pA = App.state.prioritiesData?.[a.componentName] ||
+            { sum: 0, count: 0 };
+          /** @type {PriorityVotes} */
+          const pB = App.state.prioritiesData?.[b.componentName] ||
+            { sum: 0, count: 0 };
           
           // 1. Number of 5s
           const fivesA = pA['5'] || 0;
@@ -3002,7 +3008,8 @@ const UI = {
 
     document.querySelectorAll('#mainTabs .tab').forEach(tab => {
       tab.addEventListener('click', () => {
-        const tabName = tab.dataset.tab;
+        const el = /** @type {HTMLElement} */ (tab);
+        const tabName = /** @type {AppState['activeTab']} */ (el.dataset.tab);
         App.state.activeTab = tabName;
         
         if (tabName === 'homescreens' || tabName === 'top-icon-creators') {
@@ -3471,8 +3478,8 @@ const UI = {
             App.dom.viewLabel.textContent = 'Screens';
           } else {
             App.state.activeTab = 'requests';
-            App.state.view = value === 'table' ? 'list' : value;
-            App.dom.viewLabel.textContent = value === 'table' ? 'Table' : 'Grid';
+            App.state.view = value === 'grid' ? 'grid' : 'list';
+            App.dom.viewLabel.textContent = value === 'grid' ? 'Grid' : 'Table';
           }
           App.dom.sortMenu.hidePopover();
           this.render();
@@ -3939,7 +3946,8 @@ const UI = {
     if (copyMatchesBtn) {
       Data.getDynamicMatches().then(commands => {
         if (commands.length > 0) {
-          copyMatchesBtn.querySelector('.copy-count').textContent = `${commands.length}`;
+          const copyCount = copyMatchesBtn.querySelector('.copy-count');
+          if (copyCount) copyCount.textContent = `${commands.length}`;
           copyMatchesBtn.classList.remove('is-hidden');
         } else {
           copyMatchesBtn.classList.add('is-hidden');
@@ -4072,7 +4080,11 @@ const UI = {
     const targetCards = container.querySelectorAll('.home-screen-card, .add-home-screen-card');
     if (targetCards.length === 0) return;
 
-    const cards = Array.from(targetCards);
+    /** @type {HTMLElement[]} */
+    const cards = Array.from(
+      targetCards,
+      (el) => /** @type {HTMLElement} */ (el),
+    );
     const gap = parseFloat(getComputedStyle(container).gap) || 16;
     const containerWidth = container.offsetWidth;
     if (containerWidth === 0) return;
@@ -4278,6 +4290,7 @@ const UI = {
       let totalInst = 0;
       let easyCount = 0;
       let supportedCount = 0;
+      /** @type {{ drawable: string, label: string }[]} */
       const previewIcons = [];
 
       ids.forEach(comp => {
@@ -4465,9 +4478,14 @@ const UI = {
       row.rank = rankByNick.get(row.nick) || 0;
     });
 
+    /**
+     * @type {Record<
+     *   string,
+     *   (a: typeof rows[number], b: typeof rows[number]) => number
+     * >}
+     */
     const sorters = {
-      nick: (/** @type {typeof rows[number]} */ a, /** @type {typeof rows[number]} */ b) =>
-        a.nick.localeCompare(b.nick),
+      nick: (a, b) => a.nick.localeCompare(b.nick),
       earned: (a, b) => a.earned - b.earned,
       spent: (a, b) => a.spent - b.spent,
       boosted: (a, b) => a.boosted - b.boosted,
@@ -5230,6 +5248,7 @@ const UI = {
     });
   },
 
+  /** @param {File} file */
   importAppfilterXml(file) {
     const reader = new FileReader();
     reader.onload = (e) => {
@@ -6224,7 +6243,8 @@ const UI = {
 
       if (matches.length > 20) {
         expandBtn.classList.remove('is-hidden');
-        expandBtn.querySelector('.copy-count').textContent = 'Show all';
+        const copyCount = expandBtn.querySelector('.copy-count');
+        if (copyCount) copyCount.textContent = 'Show all';
         expandBtn.title = `Show all ${matches.length} icons`;
 
         expandBtn.onclick = null;
@@ -6237,14 +6257,16 @@ const UI = {
               Templates.libraryIconCard(icon)
             ).join('');
             container.classList.add('expanded');
-            expandBtn.querySelector('.copy-count').textContent = 'Show less';
+            const copyCount = expandBtn.querySelector('.copy-count');
+            if (copyCount) copyCount.textContent = 'Show less';
             expandBtn.title = 'Show less';
           } else {
             grid.innerHTML = matches.slice(0, 20).map((icon) =>
               Templates.libraryIconCard(icon)
             ).join('');
             container.classList.remove('expanded');
-            expandBtn.querySelector('.copy-count').textContent = 'Show all';
+            const copyCount = expandBtn.querySelector('.copy-count');
+            if (copyCount) copyCount.textContent = 'Show all';
             expandBtn.title = `Show all ${matches.length} icons`;
           }
         };

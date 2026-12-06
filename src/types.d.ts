@@ -33,6 +33,12 @@ declare global {
     count: number;
   }
 
+  interface HomeScreenEntry {
+    author: string;
+    image: string;
+    description?: string;
+  }
+
   interface ContributorPoints {
     earned: number;
     spent: number;
@@ -50,9 +56,16 @@ declare global {
     lastRequested: number;
     installs?: string;
     priority?: string;
+    roi_score?: number;
   }
 
-  type SortKeys = 'name' | 'req' | 'odds' | 'install' | 'time';
+  type SortKeys =
+    | 'name'
+    | 'req'
+    | 'roi'
+    | 'points'
+    | 'install'
+    | 'time';
 
   interface FilterMetadata {
     label: string;
@@ -112,12 +125,14 @@ declare global {
     requests: number;
     done: number;
     total: number;
+    global: number;
+    global_installs: number;
   }
 
   type DomainStats = {
-    _population: Record<string, number>;
+    _population?: Record<string, number>;
   } & {
-    [key: string]: DomainStatistic;
+    [key: string]: DomainStatistic | Record<string, number>;
   };
 
   interface FulfillmentHistory {
@@ -174,9 +189,11 @@ declare global {
 
   interface AppState {
     /** The current display layout mode. */
-    view: 'list' | 'grid';
+    view: 'list' | 'grid' | 'screens';
     /** The current sorting key and direction (e.g., "req-desc"). */
     sort: string;
+    /** Sorting key and direction used by the screens view. */
+    screenSort: string;
     /** Sorting key and direction used by the contributor leaderboard. */
     contributorSort: string;
     /** Currently selected main tab. */
@@ -207,12 +224,16 @@ declare global {
     existingIcons: Icon[];
     /** Screen membership graph used by screen and regex searches. */
     screensData: Record<string, string[]>;
+    /** Community home-screen submissions loaded from entries.json. */
+    homeScreensData: HomeScreenEntry[];
+    /** Monotonic token used to discard stale home-screen render callbacks. */
+    homeRenderId: number;
     /** Component-to-component request graph used by geo and regex searches. */
     requestsGraph: Record<string, Record<string, number>>;
     /** Memoized icontool commands for dynamic package matches. */
-    _dynamicMatchesCache?: string[] | null;
+    _dynamicMatchesCache: string[] | null;
     /** Precomputed component ID -> geo prefix used by list rows. */
-    _geoPrefixById?: Map<string, string> | null;
+    _geoPrefixById: Map<string, string> | null;
 
     // Actions & Contributions
     /** The current action state or mode. */
@@ -233,14 +254,18 @@ declare global {
     // Statistics & Deltas
     /** Statistical data aggregated by specific sets. */
     setsStats: Record<string, number>;
-    /** Odds/probabilities array related to creation metrics. */
-    creationOdds: CreationOdds[];
     /** Aggregated domain-specific metrics. */
-    domainStats: DomainStats | Record<string, never>;
+    domainStats: DomainStats;
     /** The current mode for displaying domain stats (e.g., "requests"). */
     domainStatsMode: string;
     /** Historical or timeline array tracking application activity. */
     activityStats: ActivityStats[];
+    /** Average icons fulfilled per day over the trailing window. */
+    iconsPerDay: string | null;
+    /** Number of icons fulfilled over the trailing window. */
+    iconsPerDayCount: number;
+    /** Length of the trailing window in days. */
+    iconsPerDaySpan: number;
     /** Ranked priority votes with derived sum/count totals. */
     prioritiesData: Record<string, PriorityVotes>;
     /** Derived contributor balances from Lawnicons point files. */
