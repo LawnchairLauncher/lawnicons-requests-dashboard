@@ -44,20 +44,7 @@ jobs:
         run: python scripts/generate_auto_tags.py src/assets/requests.json src/assets/filters src/assets/appfilter.xml
 
       - name: Sync low quality icon report
-        run: |
-          branch="actions/low-quality-icons"
-          report="src/assets/low-quality-icons.json"
-          if git -C lawnicons ls-remote --exit-code --heads origin "$branch" >/dev/null 2>&1; then
-            git -C lawnicons fetch --no-tags --depth=1 origin "$branch"
-            git -C lawnicons show FETCH_HEAD:low-quality-icons.json > "$report.tmp"
-            mv "$report.tmp" "$report"
-            echo "Using the accumulated report from $branch."
-          elif [ -f lawnicons/low-quality-icons.json ]; then
-            cp lawnicons/low-quality-icons.json "$report"
-            echo "Using the merged report from develop."
-          else
-            echo "Lawnicons does not publish low-quality-icons.json yet; keeping the existing copy."
-          fi
+        run: cp lawnicons/low-quality-icons.json src/assets/low-quality-icons.json
 
       - name: Sync Lawnicons SVGs
         run: |
