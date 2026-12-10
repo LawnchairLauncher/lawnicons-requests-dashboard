@@ -44,6 +44,15 @@ function loadFflate() {
 /** @typedef {[string, number, number, number, number, number]} DomainEntry */
 
 /**
+ * Shared file input for the contribution drop zone (created once).
+ * @type {HTMLInputElement | null}
+ */
+let contributionFileInput = null;
+
+/** Whether the document-level contribution drag listeners are bound. */
+let contributionDropBound = false;
+
+/**
  * LAWNICONS REQUEST DASHBOARD
  */
 
@@ -5203,17 +5212,25 @@ const UI = {
     const dropZone = document.getElementById('contributionDrop');
     if (!dropZone) return;
 
-    const fileInput = document.createElement('input');
-    fileInput.type = 'file';
-    fileInput.accept = '.xml';
-    fileInput.style.display = 'none';
-    document.body.appendChild(fileInput);
+    if (!contributionFileInput) {
+      const fileInput = document.createElement('input');
+      fileInput.type = 'file';
+      fileInput.accept = '.xml';
+      fileInput.style.display = 'none';
+      document.body.appendChild(fileInput);
+      fileInput.addEventListener('change', () => {
+        const file = fileInput.files?.[0];
+        if (file) this.importAppfilterXml(file);
+      });
+      contributionFileInput = fileInput;
+    }
 
-    dropZone.addEventListener('click', () => fileInput.click());
+    // The drop zone is recreated on every empty-plan render, so bind its
+    // click handler each time while keeping the global setup one-time.
+    dropZone.onclick = () => contributionFileInput?.click();
 
-    fileInput.addEventListener('change', () => {
-      if (fileInput.files) this.importAppfilterXml(fileInput.files[0]);
-    });
+    if (contributionDropBound) return;
+    contributionDropBound = true;
 
     // Global drop zone
     let overlay = document.getElementById('contributionOverlay');
@@ -5233,7 +5250,10 @@ const UI = {
     });
 
     document.addEventListener('dragleave', (e) => {
-      if (e.clientX <= 0 || e.clientY <= 0 || e.clientX >= window.innerWidth || e.clientY >= window.innerHeight) {
+      if (
+        e.clientX <= 0 || e.clientY <= 0 ||
+        e.clientX >= window.innerWidth || e.clientY >= window.innerHeight
+      ) {
         overlay.style.display = 'none';
       }
     });
@@ -5600,6 +5620,9 @@ const UI = {
 
     const container = document.getElementById('domainStats');
     if (!container) return;
+    // Drop handlers from the previous render before replacing the markup.
+    container.onmousemove = null;
+    container.onmouseleave = null;
 
     const isCountry = (/** @type {string} */ domain) =>
       ISO_COUNTRIES.has(domain);
@@ -5706,7 +5729,9 @@ const UI = {
     const tooltip = container.querySelector('.tooltip');
     if (!tooltip) return;
 
-    container.addEventListener('mousemove', (el) => {
+    // Assign instead of addEventListener: renderDomainStats() runs on resize,
+    // so accumulating listeners would leak the previous tooltip closures.
+    container.onmousemove = (el) => {
       const e = /** @type {MouseEvent} */ (el);
       const col =
         /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target)
@@ -5738,11 +5763,11 @@ const UI = {
       const left = rect.left - containerRect.left + rect.width;
 
       Components.Tooltip.show(tooltip, html, left, 0, container);
-    });
+    };
 
-    container.addEventListener('mouseleave', () => {
+    container.onmouseleave = () => {
       Components.Tooltip.hide(tooltip);
-    });
+    };
   },
 
   renderPriorityChart() {
