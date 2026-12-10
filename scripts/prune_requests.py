@@ -12,7 +12,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 LOCAL_APPFILTER = REPO_ROOT / "src/assets/appfilter.xml"
 REQUESTS_JSON = REPO_ROOT / "src/assets/requests.json"
-DEAD_PATH = REPO_ROOT / "src/assets/dead_links.json"
+DEAD_PATH = REPO_ROOT / "scripts/dead_links.json"
 EXTRACTED_IMAGE_DIR = REPO_ROOT / "src/extracted_images"
 FILTERS_DIR = REPO_ROOT / "src/assets/filters"
 

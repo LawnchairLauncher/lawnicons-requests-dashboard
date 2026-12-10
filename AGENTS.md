@@ -32,7 +32,7 @@ Excluded (non-goals):
 - **Bootstrap:** `src/index.html` loads `script.js`. `Data.init()` runs immediately; `UI.init()` performs the first render.
 - **Data Layer:** `App.data` holds `requests.json` apps. Auxiliary datasets are split into critical and deferred phases (see below).
 - **State Layer:** Runtime state is centralized in `App.state` with lookup maps, derived indices, analytics tables, and URL-backed UI mode.
-- **Namespace Layer:** Top-level objects: `App`, `Utils`, `Templates`, `Components`, `Actions`, `Data`, `UI`. `Components` contains `Toast` and `Tooltip`. `Heuristics` is currently a placeholder.
+- **Namespace Layer:** Top-level objects: `App`, `Utils`, `Templates`, `Components`, `Actions`, `Data`, `UI`. `Components` contains `Toast` and `Tooltip`.
 - **Event Layer:** Document-level delegation, targeted control listeners, popover/context-menu handlers, `IntersectionObserver` for infinite scroll, and keyboard navigation handlers.
 - **Data flow:** JSON/XML → `Data.init()` → `App.state` maps/indices → `Data.process()` → `UI.render()` / `UI.loadMore()` → `Templates` / DOM.
 
@@ -61,7 +61,7 @@ Excluded (non-goals):
 - `assets/avatars/*.webp`: build-time original-size GitHub avatars keyed by contributor login, saved as WebP quality 100 by `scripts/sync_contributor_points.py` and displayed at 56x56 via CSS; a missing file falls back to the login initial.
 - `assets/low-quality-icons.json`: problem icon report copied from Lawnicons; powers the low-quality badge and QA page. Each icon entry carries machine rule IDs (`problems`), human-readable labels (`problem_names`), and detailed linter `feedback`. The Lawnicons `Low Quality Icons` workflow owns the source data.
 - `assets/svgs/`: build-time mirror of Lawnicons SVGs (not part of the dashboard startup).
-- `assets/dead_links.json`: build-time input for `scripts/dump_play_info.py`, not fetched by the dashboard.
+- `scripts/dead_links.json`: build-time input for `scripts/dump_play_info.py`, not deployed with the dashboard.
 - There is no `creation_odds.json` in the current pipeline.
 
 ### `requests.json` Structure

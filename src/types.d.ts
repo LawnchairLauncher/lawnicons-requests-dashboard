@@ -94,33 +94,6 @@ declare global {
     mode?: 'link' | 'new';
   }
 
-  interface Issue {
-    id:
-      | 'nameinuse'
-      | 'nameconflict'
-      | 'emptyfields'
-      | 'invalidsvg'
-      | 'startdigit'
-      | 'unescaped';
-    label: string;
-  }
-
-  interface CreationOdds {
-    popularity: number;
-    '0.1': number;
-    '0.1_at_pace': number;
-    '1': number;
-    '1_at_pace': number;
-    '3': number;
-    '3_at_pace': number;
-    '5': number;
-    '5_at_pace': number;
-    '6': number;
-    '6_at_pace': number;
-    '8': number;
-    '8_at_pace': number;
-  }
-
   interface DomainStatistic {
     requests: number;
     done: number;
@@ -275,14 +248,8 @@ declare global {
     /** ISO timestamp or string representing the last data refresh. */
     lastUpdate: string | null;
     _fulfillmentData?: FulfillmentHistory[] | null;
-    medianTTF?: number;
     _domainAvgInstalls?: Record<string, number>;
-    activePage?: string;
-    quickPickMode?: string;
     lowQualityData?: ReviewIssues[];
-    _quickPickEasy?: (AppEntry & { _score: number })[];
-    _quickPickMiddle?: (AppEntry & { _score: number })[];
-    _lastQuickPickIdx?: number;
   }
 }
 

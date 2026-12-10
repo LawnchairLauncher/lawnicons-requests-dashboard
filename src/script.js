@@ -2860,13 +2860,7 @@ const Data = {
 };
 
 // ==========================================
-// 8. HEURISTICS
-// Pure mathematical formulas for ranking.
-// ==========================================
-const Heuristics = {};
-
-// ==========================================
-// 9. UI LOGIC
+// 8. UI LOGIC
 // ==========================================
 const UI = {
   /** @type {IntersectionObserver | null} */
@@ -5122,9 +5116,6 @@ const UI = {
       if (!drawable.trim()) issueCounts.emptyfields++;
       if (drawable && /[^a-z0-9_]/.test(drawable)) issueCounts.invalidsvg++;
       if (drawable && /^[0-9]/.test(drawable)) issueCounts.startdigit++;
-      if (name.includes('&') && !name.includes('&amp;')) {
-        issueCounts.unescaped++;
-      }
     });
 
     const issueEntries = issues

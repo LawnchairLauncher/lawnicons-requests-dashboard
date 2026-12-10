@@ -14,7 +14,7 @@ from PIL import Image
 
 # CONFIG
 JSON_PATH = "src/assets/requests.json"
-DEAD_PATH = "src/assets/dead_links.json"
+DEAD_PATH = "scripts/dead_links.json"
 EASY_PATH = "src/assets/filters/easy.json"
 NAMEINUSE_PATH = "src/assets/filters/nameinuse.json"
 MATCH_PATH = "src/assets/filters/match.json"
