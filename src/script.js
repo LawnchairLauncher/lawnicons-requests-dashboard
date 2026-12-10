@@ -2592,7 +2592,7 @@ const Data = {
                 if (domain === 'com' && !graph[comp]) return true;
               }
               
-              const domainMatch = s.search.match(/^\^([a-z]+)\\\./);
+              const domainMatch = query.text.match(/^\^([a-z]+)\\\./);
               if (domainMatch) {
                 const searchDomain = domainMatch[1];
                 const comp = a.componentName;
@@ -2602,7 +2602,7 @@ const Data = {
                   return neighbors.some(n => n.split('/')[0].split('.')[0] === searchDomain);
                 }
               }
-              const multiDomainMatch = s.search.match(/^\^\(([a-z|]+)\)\\\./);
+              const multiDomainMatch = query.text.match(/^\^\(([a-z|]+)\)\\\./);
               if (multiDomainMatch) {
                 const searchDomains = multiDomainMatch[1].split('|');
                 const comp = a.componentName;
@@ -2740,11 +2740,8 @@ const Data = {
       const v = params.get('view');
       if (v === 'list' || v === 'grid' || v === 'screens') {
         App.state.view = v;
-        if (v === 'screens') {
-          App.state.activeTab = 'screens';
-        } else {
-          App.state.activeTab = 'requests';
-        }
+        // Screens are a view of the requests tab, not a separate tab.
+        App.state.activeTab = 'requests';
       }
     }
     if (params.has('regex')) {
@@ -2777,6 +2774,10 @@ const Data = {
         t === 'homescreens'
       ) {
         App.state.activeTab = t;
+      } else if (t === 'screens') {
+        // Kept for old links; newer URLs use view=screens.
+        App.state.activeTab = 'requests';
+        App.state.view = 'screens';
       }
     }
     if (params.has('sort')) {
@@ -2786,9 +2787,15 @@ const Data = {
         App.state.contributorSort = opt ? opt.value : DEFAULTS.contributorSort;
         App.dom.sortLabel.textContent = opt ? opt.label : App.state.contributorSort;
       } else {
-        App.state.sort = value || DEFAULTS.sort;
-        const opt = UI.sortOptions.find((o) => o.value === App.state.sort);
-        App.dom.sortLabel.textContent = opt ? opt.label : App.state.sort;
+        // Ignore unknown keys and random order: the URL must reproduce the
+        // same view on reload.
+        const opt = UI.sortOptions.find((o) =>
+          o.value === value && o.value !== 'rand'
+        );
+        App.state.sort = opt ? opt.value : DEFAULTS.sort;
+        const label = opt ||
+          UI.sortOptions.find((o) => o.value === DEFAULTS.sort);
+        App.dom.sortLabel.textContent = label?.label || App.state.sort;
       }
     }
   },
@@ -2807,8 +2814,13 @@ const Data = {
       s.activeTab === 'top-icon-creators'
         ? DEFAULTS.contributorSort
         : DEFAULTS.sort;
-    if (activeSort !== defaultSort) params.set('sort', activeSort);
-    else params.delete('sort');
+    // Random order is intentionally not persisted: reloading the same URL
+    // must produce the same view. The in-memory sort still stays 'rand'.
+    if (activeSort !== defaultSort && activeSort !== 'rand') {
+      params.set('sort', activeSort);
+    } else {
+      params.delete('sort');
+    }
     if (s.regexMode) params.set('regex', '1');
     else params.delete('regex');
 
@@ -3163,7 +3175,7 @@ const UI = {
         <div class="ctx-item ${App.state.view === 'grid' && App.state.activeTab === 'requests' ? 'active' : ''}" data-action="view-option" data-value="grid">
           <span>Grid</span>
         </div>
-        <div class="ctx-item ${App.state.activeTab === 'screens' ? 'active' : ''}" data-action="view-option" data-value="screens">
+        <div class="ctx-item ${App.state.view === 'screens' && App.state.activeTab === 'requests' ? 'active' : ''}" data-action="view-option" data-value="screens">
           <span>Screens</span>
         </div>
       `;
