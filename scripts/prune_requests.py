@@ -721,31 +721,6 @@ def calculate_roi_scores():
         # Explicit user priority; sqrt damps very large vote totals.
         return POINTS_SCORE_WEIGHT * math.sqrt(effective)
     
-    # 90d May-July 2026
-    # Some countries estimated from median loss/requests ratio (2.05)
-    USER_LOSS = {
-        'in': 5231, 'us': 2806, 'br': 1842, 'ru': 1810, 'id': 1681,
-        'ph': 957, 'mx': 820, 'uk': 643, 'bd': 616, 'de': 588,
-        'vn': 568, 'tr': 478, 'ar': 447, 'pk': 424, 'ca': 423,
-        'it': 393, 'jp': 342, 'co': 341, 'pl': 339, 'ua': 315,
-        've': 308, 'eg': 288, 'fr': 281, 'my': 268, 'es': 253,
-        'ng': 232, 'nl': 205, 'hk': 202, 'pe': 171, 'za': 168,
-        'th': 163, 'dz': 157, 'ir': 153, 'ec': 150, 'ro': 149,
-        'lk': 132, 'sa': 123, 'by': 109, 'ke': 104, 'ae': 95,
-        'sg': 85, 'ch': 78, 'mg': 77, 'cz': 71, 'et': 61,
-        'sv': 60, 'no': 51, 'tz': 47, 'uz': 46, 'at': 39,
-        'bg': 39, 'zw': 38, 'zm': 21, 'pa': 17, 'ci': 14,
-        'bt': 2, 'aw': 1,
-        'cn': 1884, 'se': 1281, 'fi': 529, 'au': 525, 
-        'kr': 355,'ma': 283, 'be': 275, 'rs': 269, 
-        'cl': 195,'il': 168, 'dk': 166, 'hr': 154, 
-        'am': 137,'tn': 135, 'kz': 117, 'la': 109
-    }
-    
-    loss_values = sorted(USER_LOSS.values(), reverse=True)
-    idx_80 = max(0, int(len(loss_values) * 0.20) - 1)
-    REF_LOSS = loss_values[idx_80]
-    LOG_REF_LOSS = math.log(REF_LOSS + 1)
     POPULATION = domain_stats.get('_population', {})
     
     ISO_COUNTRIES = {'ad','ae','af','ag','al','am','ao','ar','at','au','az','ba','bb','bd','be','bf','bg','bh','bi','bj','bo','br','bs','bw','by','bz','ca','cd','cf','cg','ch','ci','cl','cm','cn','co','cr','cu','cv','cy','cz','de','dj','dk','dm','do','dz','ec','ee','eg','er','es','et','fi','fj','fr','ga','ge','gh','gm','gn','gq','gr','gt','gw','gy','hk','hn','hr','ht','hu','id','ie','il','in','iq','ir','it','jm','jo','jp','ke','kg','kh','km','kn','kp','kr','kw','ky','kz','la','lb','lc','li','lk','lr','ls','lt','lu','lv','ly','ma','mc','md','mg','mk','ml','mm','mn','mr','mt','mu','mv','mw','mx','my','mz','na','ne','ng','ni','nl','no','np','nz','om','pa','pe','pg','ph','pk','pl','pr','ps','pt','py','qa','ro','rs','ru','rw','sa','sc','sd','se','sg','si','sk','sl','sm','sn','so','sr','ss','sv','sy','sz','td','tg','th','tj','tl','tm','tn','tr','tt','tw','tz','ua','ug','uk','us','uy','uz','vc','ve','vi','vn','ye','za','zm','zw'}
@@ -772,25 +747,6 @@ def calculate_roi_scores():
     
     for domain in sorted(installs_sum_by_country):
         avg_installs_by_country[domain] = installs_sum_by_country[domain] / installs_count_by_country[domain]
-    
-    def country_loss_weight(comp):
-        # Direct geo domain
-        domain = comp.split('/')[0].split('.')[0]
-        if domain in USER_LOSS:
-            return math.log(USER_LOSS[domain] + 1) / LOG_REF_LOSS
-        
-        # Presumed through graph
-        if comp in graph:
-            countries = set()
-            for n in graph[comp]:
-                nd = n.split('/')[0].split('.')[0]
-                if nd in ISO_COUNTRIES:
-                    countries.add(nd)
-            if countries:
-                max_loss = max(USER_LOSS.get(c, 0) for c in countries)
-                return math.log(max_loss + 1) / LOG_REF_LOSS
-
-        return 0
     
     def local_impact(comp, installs=0):
         # Direct geo domain
@@ -907,7 +863,6 @@ def calculate_roi_scores():
             continue
         installs = parse_installs(app.get('installs', '0'))
         req_count = app.get('requestCount', 0)
-        loss_weight = country_loss_weight(comp)
         gap = coverage_gap(comp)
         finisher = finisher_scores.get(comp, 0)
         trend = trending_deltas.get(comp, 0)
@@ -963,7 +918,6 @@ def calculate_roi_scores():
         finisher_multiplier = min(1 + finisher * 0.5, 10)
 
         score = (
-            (loss_weight * 10 + 1) *
             installs_multiplier *
             geo_boost *
             (1 + req_log * 10) *
@@ -978,13 +932,10 @@ def calculate_roi_scores():
         
         scores_list.append((app, score))
     
-    # Priority thresholds based on Pareto distribution:
-    # - Critical: natural break at top-100
-    # - High: first 50% of total score
-    # - Medium: first 80% of total score
-    CRITICAL_THRESHOLD = 127_000
-    HIGH_THRESHOLD = 27_000
-    MEDIUM_THRESHOLD = 6_900
+    # Priority thresholds
+    CRITICAL_THRESHOLD = 10_000
+    HIGH_THRESHOLD = 2_000
+    MEDIUM_THRESHOLD = 500
     
     def get_priority(score):
         if score <= 0:
