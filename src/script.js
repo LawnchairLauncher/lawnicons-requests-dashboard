@@ -53,6 +53,14 @@ let contributionFileInput = null;
 let contributionDropBound = false;
 
 /**
+ * Shared in-flight appfilter.xml load, used by both the deferred loader and
+ * getDynamicMatches(). Keeping one promise avoids fetching/parsing the 3.6 MB
+ * file twice on a cold load.
+ * @type {Promise<Icon[]> | null}
+ */
+let appfilterLoadPromise = null;
+
+/**
  * LAWNICONS REQUEST DASHBOARD
  */
 
@@ -2344,44 +2352,65 @@ const Data = {
     });
   },
 
-  async loadAppfilterXml() {
+  /**
+   * Parse appfilter.xml text into icon entries.
+   * @param {string} xmlText
+   * @returns {Icon[]}
+   */
+  parseAppfilterXml(xmlText) {
     /** @type {Icon[]} */
-    let icons = [];
+    const icons = [];
+    const parser = new DOMParser();
+    const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
 
-    try {
-      const response = await fetch('assets/appfilter.xml');
-      if (!response.ok) throw new Error('Failed to fetch appfilter.xml');
-      const xmlText = await response.text();
+    xmlDoc.querySelectorAll('item').forEach((item) => {
+      const component = item.getAttribute('component') || '';
+      const drawable = item.getAttribute('drawable') || '';
+      const name = item.getAttribute('name') || '';
+      if (!drawable || !component) return;
 
-      const parser = new DOMParser();
-      const xmlDoc = parser.parseFromString(xmlText, 'text/xml');
-      const items = xmlDoc.querySelectorAll('item');
-
-      items.forEach((item) => {
-        const component = item.getAttribute('component') || '';
-        const drawable = item.getAttribute('drawable') || '';
-        const name = item.getAttribute('name') || '';
-
-        if (drawable && component) {
-          const match = component.match(/ComponentInfo\{([^}]+)}/);
-          const componentName = match ? match[1] : component;
-
-          icons.push({
-            drawable: drawable,
-            name: name,
-            component: componentName,
-          });
-        }
+      const match = component.match(/ComponentInfo\{([^}]+)\}/);
+      icons.push({
+        drawable: drawable,
+        name: name,
+        component: match ? match[1] : component,
       });
-    } catch (e) {
-      console.error('Error loading appfilter:', e);
-      icons = [];
-    }
+    });
 
-    App.state.existingIcons = icons;
-    App.state._dynamicMatchesCache = null;
-    // UI.refreshAfterDeferredData() owns the single re-render after all
-    // background datasets have arrived.
+    return icons;
+  },
+
+  /**
+   * Load appfilter.xml once. The deferred loader and getDynamicMatches()
+   * share the same promise and parser.
+   * @returns {Promise<Icon[]>}
+   */
+  loadAppfilterXml() {
+    if (App.state.existingIcons.length > 0) {
+      return Promise.resolve(App.state.existingIcons);
+    }
+    if (appfilterLoadPromise) return appfilterLoadPromise;
+
+    appfilterLoadPromise = (async () => {
+      try {
+        const response = await fetch('assets/appfilter.xml');
+        if (!response.ok) throw new Error('Failed to fetch appfilter.xml');
+
+        const icons = this.parseAppfilterXml(await response.text());
+        App.state.existingIcons = icons;
+        App.state._dynamicMatchesCache = null;
+        // UI.refreshAfterDeferredData() owns the single re-render after all
+        // background datasets have arrived.
+        return icons;
+      } catch (e) {
+        console.error('Error loading appfilter:', e);
+        // Allow a retry on the next attempt after a failed load.
+        appfilterLoadPromise = null;
+        return [];
+      }
+    })();
+
+    return appfilterLoadPromise;
   },
   
   /**
@@ -2487,24 +2516,10 @@ const Data = {
 
     let appfilterIcons = App.state.existingIcons;
     if (!appfilterIcons || appfilterIcons.length === 0) {
-      try {
-        const res = await fetch('assets/appfilter.xml');
-        const text = await res.text();
-        const parser = new DOMParser();
-        const xmlDoc = parser.parseFromString(text, 'text/xml');
-        appfilterIcons = Array.from(xmlDoc.querySelectorAll('item')).map(item => {
-          const comp = item.getAttribute('component') || '';
-          const match = comp.match(/ComponentInfo\{([^}]+)}/);
-          return {
-            component: match ? match[1] : comp,
-            drawable: item.getAttribute('drawable') || '',
-            name: item.getAttribute('name') || ''
-          };
-        });
-      } catch (e) {
-        console.error('Failed to load appfilter.xml for matches', e);
-        return [];
-      }
+      // Shares the deferred loader's in-flight promise, so the XML is fetched
+      // and parsed only once per page load.
+      appfilterIcons = await this.loadAppfilterXml();
+      if (!appfilterIcons || appfilterIcons.length === 0) return [];
     }
 
     // Index by package prefix once instead of scanning all icons per request.
