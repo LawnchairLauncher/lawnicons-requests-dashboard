@@ -4196,6 +4196,7 @@
   <item component="ComponentInfo{com.rbi.cmisign.prod/com.kobil.MainActivity}" drawable="raiffeisen_bank" name="CMI Sign" />
   <item component="ComponentInfo{net.pgaskin.cmus.android/net.pgaskin.cmus.android.MainActivity}" drawable="apple_music" name="cmus music player" />
   <item component="ComponentInfo{com.channelnewsasia/com.channelnewsasia.ui.MainActivity}" drawable="cna" name="CNA" />
+  <item component="ComponentInfo{com.channelnewsasia/com.channelnewsasia.ui.LauncherActivity}" drawable="cna" name="CNA" />
   <item component="ComponentInfo{com.cnn.mobile.android.phone/com.cnn.mobile.android.phone.features.splash.SplashActivity}" drawable="cnn" name="CNN" />
   <item component="ComponentInfo{com.cnn.indonesia/com.cnn.indonesia.feature.activity.ActivitySplash}" drawable="cnn" name="CNN" />
   <item component="ComponentInfo{uk.co.coop.app/uk.co.coop.app.ui.screens.routing.RoutingActivity}" drawable="co_op" name="Co-op" />
@@ -6941,7 +6942,7 @@
   <item component="ComponentInfo{dev.patrickgold.florisboard.debug/dev.patrickgold.florisboard.SettingsLauncherAlias}" drawable="florisboard_debug" name="FlorisBoard Debug" />
   <item component="ComponentInfo{com.anticor.flossy/com.anticor.flossy.activities.SplashActivity}" drawable="flossy_icons" name="Flossy Icons" />
   <item component="ComponentInfo{ar.com.cablevision.attv.android.myminerva/ar.com.cablevision.attv.android.myminerva.view.ui.SplashActivity}" drawable="flow" name="Flow" />
-  <item component="ComponentInfo{io.github.aedev.flow/io.github.aedev.flow.IconFlowRed}" drawable="flow" name="Flow" />
+  <item component="ComponentInfo{io.github.aedev.flow/io.github.aedev.flow.IconFlowRed}" drawable="flow_by_aedev" name="Flow by aedev" />
   <item component="ComponentInfo{io.github.aedev.flow/io.github.aedev.flow.MainActivity}" drawable="flow_by_aedev" name="Flow by aedev" />
   <item component="ComponentInfo{io.github.aedev.flow/io.github.aedev.flow.IconDynamic}" drawable="flow_by_aedev" name="Flow by aedev" />
   <item component="ComponentInfo{io.github.aedev.flow/io.github.aedev.flow.IconMonochrome}" drawable="flow_by_aedev" name="Flow by aedev" />
@@ -10267,6 +10268,7 @@
   <item component="ComponentInfo{kentkart.mobile.cordova/kentkart.mobile.cordova.MainActivity}" drawable="kentkart" name="Kentkart" />
   <item component="ComponentInfo{com.github.capntrips.kernelflasher/com.github.capntrips.kernelflasher.MainActivity}" drawable="kernel_flasher" name="Kernel Flasher" />
   <item component="ComponentInfo{me.weishu.kernelsu/me.weishu.kernelsu.ui.MainActivity}" drawable="kernelsu" name="KernelSU" />
+  <item component="ComponentInfo{io.github.itos.usk/me.weishu.kernelsu.ui.MainActivity}" drawable="kernelsu" name="KernelSU" />
   <item component="ComponentInfo{dilwda.oeqtnt.oumigs/dilwda.oeqtnt.oumigs.ui.MainActivity}" drawable="kernelsu" name="KernelSU" />
   <item component="ComponentInfo{com.kowx712.supermanager/me.weishu.kernelsu.MainActivityOfficial}" drawable="kernelsu" name="KernelSU" />
   <item component="ComponentInfo{com.rifsxd.ksunext/com.rifsxd.ksunext.ui.MainActivity}" drawable="kernelsu_next" name="KernelSU Next" />
@@ -10653,6 +10655,7 @@
   <item component="ComponentInfo{hk.easyvan.app.client/com.deliverysdk.app.launcherrouter.LauncherRouterActivity}" drawable="lalamove" name="Lalamove" />
   <item component="ComponentInfo{io.lambus.app/io.lambus.app.LambusActivity}" drawable="lambus" name="Lambus" />
   <item component="ComponentInfo{com.lamoda.lite/com.lamoda.lite.Launcher}" drawable="lamoda" name="Lamoda" />
+  <item component="ComponentInfo{me.lampu.lampcord.nightly/me.lampu.lampcord.MainActivity}" drawable="discord" name="Lampcord" />
   <item component="ComponentInfo{com.ghisler.tcplugins.LAN/com.android.tcplugins.FileSystem.AboutActivity}" drawable="lan_plugin_for_total_commander" name="LAN plugin for Total Commander" />
   <item component="ComponentInfo{com.landbank.mobilebanking/com.landbank.mobilebanking.components.init.InitializationActivity}" drawable="landbank" name="LANDBANK" />
   <item component="ComponentInfo{com.landbank.mobilebanking/qELDv5.mBSrg8.g6OSt0.z40RW6.fDAu05.fVbKM3}" drawable="landbank" name="LANDBANK" />
@@ -14233,6 +14236,7 @@
   <item component="ComponentInfo{com.nuvio.app/com.nuvio.app.launcher.AppIconArcticBlue}" drawable="nuvio" name="Nuvio" />
   <item component="ComponentInfo{com.nuvio.app/com.nuvio.app.launcher.AppIconDefault}" drawable="nuvio" name="Nuvio" />
   <item component="ComponentInfo{com.nuvio.app/com.nuvio.app.launcher.AppIconGraphite}" drawable="nuvio" name="Nuvio" />
+  <item component="ComponentInfo{com.nuvio.media/com.nuvio.app.launcher.AppIconArcticBlue}" drawable="nuvio" name="Nuvio Enhanced" />
   <item component="ComponentInfo{it.madisoft.areatutorestudente/it.madisoft.areatutorestudente.MainActivity}" drawable="nuvola" name="Nuvola" />
   <item component="ComponentInfo{com.nvidia.geforcenow/com.nvidia.geforcenow.LauncherActivity}" drawable="nvidia_geforce_now" name="NVIDIA GeForce NOW" />
   <item component="ComponentInfo{com.nvidia.geforcenow/com.nvidia.tegrazone.MainActivity}" drawable="nvidia_geforce_now" name="NVIDIA GeForce NOW" />
@@ -22459,6 +22463,7 @@
   <item component="ComponentInfo{com.app.codmobileloadout2/com.app.codmobileloadout2.MainActivity}" drawable="warzone_loadout_codmunity" name="Warzone Loadout Codmunity" />
   <item component="ComponentInfo{com.warzone.stats/com.warzone.stats.MainActivity}" drawable="warzone_meta_and_loadout" name="Warzone Meta &amp; Loadout" />
   <item component="ComponentInfo{coldstream.solutions.core_digger/coldstream.solutions.core_digger.MainActivity}" drawable="waste_works" name="Waste Works" />
+  <item component="ComponentInfo{studio.coldstream.waste_works/studio.coldstream.waste_works.MainActivity}" drawable="waste_works" name="Waste Works" />
   <item component="ComponentInfo{me.lucky.wasted/me.lucky.wasted.MainActivity}" drawable="wasted" name="Wasted" />
   <item component="ComponentInfo{me.lucky.wasted/me.lucky.wasted.trigger.application.ThreemaActivity}" drawable="wasted" name="Wasted" />
   <item component="ComponentInfo{stickermaker.wastickerapps.newstickers/stickermaker.wastickerapps.newstickers.views.activities.SplashActivity}" drawable="wasticker" name="WASticker" />
