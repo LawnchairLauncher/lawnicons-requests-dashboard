@@ -9334,6 +9334,7 @@
   <item component="ComponentInfo{ginlemon.iconpackstudio.exporter/ginlemon.iconpackstudio.exporter.MainActivity}" drawable="icon_pack_studio_exporter" name="Icon Pack Studio Exporter" />
   <item component="ComponentInfo{cn.ommiao.iconpacker/cn.ommiao.iconpacker.MainActivity}" drawable="icon_packer" name="Icon Packer" />
   <item component="ComponentInfo{dev.southpaw.iconpusher/dev.southpaw.iconpusher.AppListerActivity}" drawable="icon_pusher" name="Icon Pusher" />
+  <item component="ComponentInfo{dev.southpaw.iconpusher/dev.southpaw.iconpusher.PermissionActivity}" drawable="icon_pusher" name="Icon Pusher" />
   <item component="ComponentInfo{de.kaiserdragon.iconrequest/de.kaiserdragon.iconrequest.MainActivity}" drawable="icon_request" name="Icon Request" />
   <item component="ComponentInfo{com.drdisagree.iconify/com.drdisagree.iconify.SplashActivityThemed}" drawable="iconify" name="Iconify" />
   <item component="ComponentInfo{com.drdisagree.iconify/com.drdisagree.iconify.SplashActivityRetro}" drawable="iconify" name="Iconify" />
@@ -11227,6 +11228,7 @@
   <item component="ComponentInfo{com.noaisu.loliSnatcher/com.noaisu.loliSnatcher.MainActivityAlias_Booru}" drawable="loli_snatcher" name="Loli Snatcher" />
   <item component="ComponentInfo{com.noaisu.play.loliSnatcher/com.noaisu.loliSnatcher.MainActivity}" drawable="loli_snatcher" name="Loli Snatcher" />
   <item component="ComponentInfo{com.noaisu.play.loliSnatcher/com.noaisu.loliSnatcher.MainActivityAlias_LoliSnatcher}" drawable="loli_snatcher" name="Loli Snatcher" />
+  <item component="ComponentInfo{com.noaisu.play.losn/com.noaisu.loliSnatcher.MainActivityAlias_LoliSnatcher}" drawable="loli_snatcher" name="Loli Snatcher" />
   <item component="ComponentInfo{com.longint.lomag.scanner.pay/com.longint.lomag.scanner.MainActivity}" drawable="generic_qr_reader" name="LoMag Data Scanner" />
   <item component="ComponentInfo{gaurav.lookup/gaurav.lookup.activities.IntroActivity}" drawable="look_up" name="Look Up" />
   <item component="ComponentInfo{com.rtbishop.look4sat/com.rtbishop.look4sat.presentation.MainActivity}" drawable="look4sat" name="Look4Sat" />
@@ -17251,6 +17253,7 @@
   <item component="ComponentInfo{de.hafas.android.pkp/de.hafas.main.HafasApp}" drawable="rozklad_pkp" name="rozklad-pkp" />
   <item component="ComponentInfo{com.gspl.rprewards/com.gspl.rprewards.MainActivity}" drawable="rp_rewards" name="Rp Rewards" />
   <item component="ComponentInfo{live.rplay/live.rplay.MainActivity}" drawable="rplay" name="RPLAY" />
+  <item component="ComponentInfo{com.plax.rplay/com.plax.rplay.MainActivity}" drawable="rplay" name="RPLAY+" />
   <item component="ComponentInfo{videodownloader.instagram.videosaver/videodownloader.instagram.videosaver.StartupActivity}" drawable="download_twitter_videos" name="Rposty" />
   <item component="ComponentInfo{com.edurev.rrbje/com.edurev.activity.SplashActivity}" drawable="rrb_je" name="RRB JE" />
   <item component="ComponentInfo{com.testbook.tbapp.rrbjeme/com.testbook.tbapp.android.SplashActivity}" drawable="testbook" name="RRB JE ME" />
@@ -19656,6 +19659,7 @@
   <item component="ComponentInfo{au.com.subcard.app/crc643a5d7573d6311bd7.MainActivity}" drawable="subway" name="Subway" />
   <item component="ComponentInfo{com.subway.mobile.subwayapp03/com.subway.na.lower.MainActivity}" drawable="subway" name="Subway" />
   <item component="ComponentInfo{com.subway.mobile.emea.germany/com.subway.mobile.emea.germany.MainActivity}" drawable="subway" name="Subway" />
+  <item component="ComponentInfo{kr.co.subway.preorder/kr.co.subway.preorder.activity.MainActivity}" drawable="subway" name="Subway" />
   <item component="ComponentInfo{com.kiloo.subwaysurf/com.releasedata.ReleaseDataActivity.SplashActivityKing}" drawable="subway_surfers" name="Subway Surfers" />
   <item component="ComponentInfo{com.kiloo.subwaysurf/io.unity.sdk.android.UnityLauncher}" drawable="subway_surfers" name="Subway Surfers" />
   <item component="ComponentInfo{com.kiloo.subwaysurf/cn.releasedata.ReleaseDataActivity.SplashActivityKing}" drawable="subway_surfers" name="Subway Surfers" />
@@ -21124,6 +21128,7 @@
   <item component="ComponentInfo{com.canadiantire.triangle/ca.triangle.app.splash_screen.SplashActivity}" drawable="triangle" name="Triangle" />
   <item component="ComponentInfo{com.hoopcarpool/com.hoopcarpool.core.features.main.MainHoopActivity}" drawable="tribbu" name="TRIBBU" />
   <item component="ComponentInfo{com.bilibili.trickcal/com.epidgames.trickcal.MainActivity}" drawable="trickcal_chibi_go" name="Trickcal:Chibi Go" />
+  <item component="ComponentInfo{com.epidgames.trickcalrevive/com.google.firebase.MessagingUnityPlayerActivity}" drawable="trickcal_chibi_go" name="Trickcal Revive" />
   <item component="ComponentInfo{com.tribab.tricount.android/com.bunq.tricount.android.ui.activity.LoadingTricountStartupInfoActivity}" drawable="tricount" name="Tricount" />
   <item component="ComponentInfo{com.tribab.tricount.android/com.tribab.tricount.android.view.activity.SplashActivity}" drawable="tricount" name="Tricount" />
   <item component="ComponentInfo{com.errorsevendev.games.trikky/com.unity3d.player.UnityPlayerActivity}" drawable="trikky" name="Trikky" />
@@ -21722,6 +21727,7 @@
   <item component="ComponentInfo{com.vakifkatilim.mobil/boa.android.mobilebranch.v2.ui.splash.ACSplash}" drawable="vakif_katilim" name="Vakıf Katılım" />
   <item component="ComponentInfo{com.vakifbank.mobile/com.vakifbank.mobile.ui.SplashActivity}" drawable="vakifbank" name="VakıfBank" />
   <item component="ComponentInfo{cliente.valesaudesempre.com.br/cliente.valesaudesempre.com.br.MainActivity}" drawable="vale_saude_sempre" name="Vale Saúde Sempre" />
+  <item component="ComponentInfo{app.valenced/com.discord.main.MainDefault}" drawable="discord" name="Valenced" />
   <item component="ComponentInfo{cloud.valetudo.companion/cloud.valetudo.companion.MainActivity}" drawable="valetudo_companion" name="Valetudo Companion" />
   <item component="ComponentInfo{ch.vab.twint/ch.twint.payment.ui.activities.start.StartActivity}" drawable="valiant_twint" name="Valiant TWINT" />
   <item component="ComponentInfo{jp.co.atm.vcon.ww/jp.co.atm.vcon.OverrideUnityActivity}" drawable="valkyrie" name="Valkyrie" />
@@ -21813,6 +21819,7 @@
   <item component="ComponentInfo{com.venmo/com.venmo.AppExperienceLauncherActivity}" drawable="venmo" name="Venmo" />
   <item component="ComponentInfo{com.venmo/com.venmo.android.platform.AppExperienceLauncherActivity}" drawable="venmo" name="Venmo" />
   <item component="ComponentInfo{com.ventrachicago.riderapp/com.cmtventra.MainActivity}" drawable="ventra" name="Ventra" />
+  <item component="ComponentInfo{com.discord.venus/com.discord.main.MainDefault}" drawable="discord" name="Venus" />
   <item component="ComponentInfo{co.veo.veocam/co.veo.veocam.ui.main.MainActivity}" drawable="veo_camera" name="Veo Camera" />
   <item component="ComponentInfo{jmtsolutiontechnologyca.ve.vepatria/jmtsolutiontechnologyca.ve.vepatria.ui.MainActivity}" drawable="vepatria" name="vePatria" />
   <item component="ComponentInfo{ve.jmtsolutiontechnologyca.veqr/ve.jmtsolutiontechnologyca.veqr.activities.IntroActivity}" drawable="veqr" name="veQR" />
@@ -24642,6 +24649,7 @@
   <item component="ComponentInfo{com.kurogame.mingchao/com.kurogame.mingchao.KrSdkSplashActivity}" drawable="wuthering_waves" name="鸣潮 ~~ Wuthering Waves" />
   <item component="ComponentInfo{com.kurogame.mingchao.bilibili/com.kurogame.mingchao.KrSdkSplashActivity}" drawable="wuthering_waves" name="鸣潮 ~~ Wuthering Waves" />
   <item component="ComponentInfo{com.mwd.memberapp/com.mywarmday.memberapp.app.MainActivity2}" drawable="mywarmday_plus" name="麥味登+ ~~ My Warm Day +" />
+  <item component="ComponentInfo{jp.co.ponos.battlecatskr/jp.co.ponos.battlecats.MyActivity}" drawable="the_battle_cats" name="냥코대전쟁 ~~ The Battle Cats" />
   <item component="ComponentInfo{com.nhn.android.search/com.nhn.android.search.ui.pages.SearchHomePage}" drawable="naver" name="네이버 ~~ NAVER" />
   <item component="ComponentInfo{com.nhn.android.webtoon/com.naver.webtoon.splash.SplashActivity}" drawable="webtoon" name="네이버 웹툰 ~~ Naver Webtoon" />
   <item component="ComponentInfo{com.nhn.android.navercafe/com.nhn.android.navercafe.feature.LauncherActivity}" drawable="naver_cafe" name="네이버 카페 ~~ Naver Cafe" />
@@ -24669,6 +24677,7 @@
   <item component="ComponentInfo{com.skt.prod.dialer/com.skt.prod.dialer.activities.main.MainActivity}" drawable="adot_phone" name="에이닷 전화 ~~ Adot Phone" />
   <item component="ComponentInfo{net.bucketplace/se.ohou.screen.splash.SplashActivity}" drawable="todays_house" name="오늘의집 ~~ Today's House" />
   <item component="ComponentInfo{com.wooricard.smartapp/com.wooricard.smartapp.IconDefault}" drawable="woori_won_card" name="우리카드 ~~ Woori WON Card" />
+  <item component="ComponentInfo{com.kakaogames.umamusume/kr.co.kakaogames.umamusume_activity.UmamusumeActivity}" drawable="umamusume" name="우마무스메 ~~ Umamusume" />
   <item component="ComponentInfo{kr.co.lylstudio.httpsguard/kr.co.lylstudio.httpsguard.main.MainActivity}" drawable="unicorn_https" name="유니콘 HTTPS ~~ Unicorn HTTPS" />
   <item component="ComponentInfo{kr.go.minwon.m/kr.go.minwon.m.SplashActivity}" drawable="government_24" name="정부24 ~~ Government 24" />
   <item component="ComponentInfo{com.elz.secondhandstore/com.elz.secondhandstore.MainActivity}" drawable="joonggonara" name="중고나라 ~~ Joonggonara" />
