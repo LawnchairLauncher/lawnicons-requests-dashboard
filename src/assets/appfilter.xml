@@ -4418,6 +4418,7 @@
   <item component="ComponentInfo{com.constructor.games/by.saygames.SayKitActivity}" drawable="construction_set" name="Construction Set" />
   <item component="ComponentInfo{br.com.consumidor/br.com.consumidor.MainActivity}" drawable="consumidor_gov_br" name="Consumidor.gov.br" />
   <item component="ComponentInfo{br.com.contabemol.app/br.com.contabemol.app.MainActivity}" drawable="conta_bemol" name="Conta Bemol" />
+  <item component="ComponentInfo{com.android.contacts/com.android.contacts.PeopleActivityAlias}" drawable="generic_contacts" name="ColorOS Contacts" />
   <item component="ComponentInfo{com.oneplus.contacts/com.oneplus.contacts.activities.OPPeopleActivity}" drawable="generic_contacts" name="Contacts" />
   <item component="ComponentInfo{com.sonymobile.android.contacts/com.android.contacts.activities.PeopleActivity}" drawable="generic_contacts" name="Contacts" />
   <item component="ComponentInfo{com.vayunmathur.contacts/com.vayunmathur.contacts.MainActivity}" drawable="generic_contacts" name="Contacts" />
@@ -8215,7 +8216,6 @@
   <item component="ComponentInfo{com.android.contacts/com.android.contacts.LaunchCallLogActivity}" drawable="google_contacts" name="Google Contacts" />
   <item component="ComponentInfo{com.android.contacts/com.android.contacts.mainlist.PeopleActivity}" drawable="google_contacts" name="Google Contacts" />
   <item component="ComponentInfo{com.android.contacts/com.android.contacts.MmsConversationActivity}" drawable="google_contacts" name="Google Contacts" />
-  <item component="ComponentInfo{com.android.contacts/com.android.contacts.PeopleActivityAlias}" drawable="google_contacts" name="Google Contacts" />
   <item component="ComponentInfo{com.android.contacts/com.android.contacts.PhoneContactsActivity}" drawable="google_contacts" name="Google Contacts" />
   <item component="ComponentInfo{com.android.contacts/com.android.contacts.PhoneDialtactsActivity}" drawable="google_contacts" name="Google Contacts" />
   <item component="ComponentInfo{com.android.contacts/com.android.contacts.RecentCallLogLaunchActivity}" drawable="google_contacts" name="Google Contacts" />
@@ -14683,6 +14683,7 @@
   <item component="ComponentInfo{com.openbubbles.messaging/com.localob.messaging.app.MainActivity}" drawable="openbubbles" name="OpenBubbles" />
   <item component="ComponentInfo{com.darkempire78.opencalculator/com.darkempire78.opencalculator.MainActivity}" drawable="generic_calculator_plus_minus_multi_equal" name="OpenCalc" />
   <item component="ComponentInfo{com.darkempire78.opencalculator/com.darkempire78.opencalculator.activities.MainActivity}" drawable="generic_calculator_plus_minus_multi_equal" name="OpenCalc" />
+  <item component="ComponentInfo{eu.opencloud.android/eu.opencloud.android.ui.activity.SplashActivity}" drawable="opencloud" name="OpenCloud" />
   <item component="ComponentInfo{net.openconnect_vpn.android/net.openconnect_vpn.android.MainActivity}" drawable="openconnect" name="OpenConnect" />
   <item component="ComponentInfo{com.github.digitalsoftwaresolutions.openconnect/app.openconnect.MainActivity}" drawable="openconnect" name="OpenConnect" />
   <item component="ComponentInfo{opencontacts.open.com.opencontacts/opencontacts.open.com.opencontacts.activities.MainActivity}" drawable="generic_dialer" name="OpenContacts" />

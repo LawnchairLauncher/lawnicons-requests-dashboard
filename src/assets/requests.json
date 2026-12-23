@@ -1,6 +1,6 @@
 {
-  "count": 32358,
-  "lastUpdate": "2026-12-16",
+  "count": 32357,
+  "lastUpdate": "2026-12-23",
   "apps": [
     {
       "drawable": "manus",
@@ -3967,7 +3967,7 @@
       "label": "GMX Mail",
       "componentName": "de.gmx.mobile.android.mail/com.unitedinternet.portal.ui.HostActivity",
       "installs": "10,000,000+",
-      "roi_score": 40229,
+      "roi_score": 40228,
       "priority": "Critical"
     },
     {
@@ -4305,7 +4305,7 @@
       "label": "VR Banking - einfach sicher",
       "componentName": "de.fiduciagad.banking.vr/de.fiduciagad.banking.screens.navigation.NavigationActivity",
       "installs": "5,000,000+",
-      "roi_score": 11342,
+      "roi_score": 11341,
       "priority": "Critical"
     },
     {
@@ -4557,7 +4557,7 @@
       "label": "Last War",
       "componentName": "com.fun.lastwar.gp/com.im30.aps.debug.UnityPlayerActivityCustom",
       "installs": "50,000,000+",
-      "roi_score": 10616,
+      "roi_score": 10615,
       "priority": "Critical"
     },
     {
@@ -5910,7 +5910,7 @@
       "label": "Canadian Tire",
       "componentName": "com.simplygood.ct/ca.triangle.retail.canadiantire.splash_screen.SplashActivity",
       "installs": "5,000,000+",
-      "roi_score": 5569,
+      "roi_score": 5568,
       "priority": "High"
     },
     {
@@ -6214,7 +6214,7 @@
       "label": "Pony Town - Social MMORPG",
       "componentName": "town.pony.game/town.pony.game.MainActivity",
       "installs": "10,000,000+",
-      "roi_score": 4691,
+      "roi_score": 4690,
       "priority": "High"
     },
     {
@@ -8638,7 +8638,7 @@
       "label": "Lunar Wallpapers",
       "componentName": "com.lunar.wallpapers/com.lunar.wallpapers.MainActivity",
       "installs": "5,000+",
-      "roi_score": 512,
+      "roi_score": 511,
       "priority": "Medium"
     },
     {
@@ -14395,7 +14395,7 @@
       "label": "Sensi",
       "componentName": "com.asynchrony.emerson.sensi/com.emerson.sensi.splash.SplashActivity",
       "installs": "1,000,000+",
-      "roi_score": 2193,
+      "roi_score": 2192,
       "priority": "High"
     },
     {
@@ -19131,7 +19131,7 @@
       "label": "Hitster",
       "componentName": "nl.jumbo.hitster/nl.q42.hitster.MainActivity",
       "installs": "1,000,000+",
-      "roi_score": 3919,
+      "roi_score": 3918,
       "priority": "High"
     },
     {
@@ -29786,7 +29786,7 @@
       "label": "Amazon Kids Parent Dashboard",
       "componentName": "com.amazon.tahoe.grownups/com.amazon.tahoe.grownups.SplashScreenActivity",
       "installs": "1,000,000+",
-      "roi_score": 762,
+      "roi_score": 761,
       "priority": "Medium"
     },
     {
@@ -29807,7 +29807,7 @@
       "label": "Yahoo Fantasy",
       "componentName": "com.yahoo.mobile.client.android.fantasyfootball/com.yahoo.mobile.client.android.fantasyfootball.ui.FantasyHomeActivity",
       "installs": "10,000,000+",
-      "roi_score": 2835,
+      "roi_score": 2834,
       "priority": "High"
     },
     {
@@ -30844,7 +30844,7 @@
       "label": "Pizza Pizza",
       "componentName": "com.pizzapizza.production/com.pizzapizza.production.modules.launch.views.LaunchActivity",
       "installs": "1,000,000+",
-      "roi_score": 720,
+      "roi_score": 719,
       "priority": "Medium"
     },
     {
@@ -33777,7 +33777,7 @@
       "label": "Magnifier & Microscope",
       "componentName": "com.hantor.CozyMag/com.hantor.CozyMag.SplashActivity",
       "installs": "10,000,000+",
-      "roi_score": 1734,
+      "roi_score": 1733,
       "priority": "Medium"
     },
     {
@@ -34374,7 +34374,7 @@
       "label": "#walk15",
       "componentName": "de.walk15.pedometer/de.walk15.pedometer.MainActivity",
       "installs": "500,000+",
-      "roi_score": 380,
+      "roi_score": 379,
       "priority": "Low"
     },
     {
@@ -37327,7 +37327,7 @@
       "label": "ALDI US",
       "componentName": "de.apptiv.business.android.aldi_us/com.aldi.ui.launch.LaunchScreenActivity",
       "installs": "5,000,000+",
-      "roi_score": 7970,
+      "roi_score": 7969,
       "priority": "High"
     },
     {
@@ -49891,7 +49891,7 @@
       "label": "Praxis",
       "componentName": "nl.idreams/com.maxedadiygroup.main.presentation.MainActivity",
       "installs": "1,000,000+",
-      "roi_score": 3567,
+      "roi_score": 3566,
       "priority": "High"
     },
     {
@@ -52642,7 +52642,7 @@
       "label": "NLZIET | Online tv-kijken",
       "componentName": "nl.nlziet/nl.nlziet.mobile.app.di.mobile.InjectActivity",
       "installs": "1,000,000+",
-      "roi_score": 2913,
+      "roi_score": 2912,
       "priority": "High"
     },
     {
@@ -53578,17 +53578,6 @@
       "componentName": "io.konveier.timo/io.konveier.timo.MainActivity",
       "installs": "100,000+",
       "roi_score": 314,
-      "priority": "Low"
-    },
-    {
-      "drawable": "opencloud",
-      "label": "OpenCloud",
-      "componentName": "eu.opencloud.android/eu.opencloud.android.ui.activity.SplashActivity",
-      "requestCount": 4,
-      "firstAppearance": 1767103311.0,
-      "lastRequested": 1787901635.0,
-      "installs": "5,000+",
-      "roi_score": 129,
       "priority": "Low"
     },
     {
@@ -89960,7 +89949,7 @@
       "label": "Runners",
       "componentName": "com.budgestudios.googleplay.MyLittlePonyRainbowRunners/com.budgestudios.googleplay.MyLittlePonyRainbowRunners.CustomUnityPlayerActivity",
       "installs": "50,000,000+",
-      "roi_score": 2019,
+      "roi_score": 2018,
       "priority": "High"
     },
     {
@@ -158631,7 +158620,7 @@
       "firstAppearance": 1771155673.0,
       "lastRequested": 1794973435.3846881,
       "installs": "50,000+",
-      "roi_score": 65,
+      "roi_score": 64,
       "priority": "Low"
     },
     {
