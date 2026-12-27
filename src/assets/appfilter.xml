@@ -1059,6 +1059,7 @@
   <item component="ComponentInfo{de.danoeh.antennapod/de.danoeh.antennapod.activity.MainActivity}" drawable="antennapod" name="AntennaPod" />
   <item component="ComponentInfo{de.danoeh.antennapod/de.danoeh.antennapod.activity.SplashActivity}" drawable="antennapod" name="AntennaPod" />
   <item component="ComponentInfo{nz.co.datacom.antenno.android/nz.co.datacom.antenno.MainActivity}" drawable="antenno" name="Antenno" />
+  <item component="ComponentInfo{com.google.android.apps.antigravity/com.google.android.apps.antigravity.mobile.MobileMainActivity}" drawable="google_antigravity" name="Google Antigravity" />
   <item component="ComponentInfo{com.logical.minato/dev.lucasnlm.antimine.MainActivity}" drawable="antimine" name="Antimine" />
   <item component="ComponentInfo{dev.lucanlm.antimine/dev.lucasnlm.antimine.main.MainActivity}" drawable="antimine" name="Antimine" />
   <item component="ComponentInfo{dev.lucanlm.antimine/dev.lucasnlm.antimine.splash.SplashActivity}" drawable="antimine" name="Antimine" />
@@ -1926,6 +1927,15 @@
   <item component="ComponentInfo{com.bar.qr.code.scanner.reader/com.bar.code.qrscanner.SplashActivity}" drawable="scanner" name="Barcode Scannit" />
   <item component="ComponentInfo{com.barcoder.app/com.barcoder.app.ui.MainActivity}" drawable="qrky" name="Barcoder" />
   <item component="ComponentInfo{com.bardi.smart.home/com.smart.ThingSplashActivity}" drawable="bardi" name="Bardi" />
+  <item component="ComponentInfo{org.barebrowser/com.google.android.apps.chrome.Main}" drawable="bare" name="Bare" />
+  <item component="ComponentInfo{org.barebrowser/com.google.android.apps.chrome.MainIconDark}" drawable="bare" name="Bare" />
+  <item component="ComponentInfo{org.barebrowser/com.google.android.apps.chrome.MainIconRetro}" drawable="bare" name="Bare" />
+  <item component="ComponentInfo{org.barebrowser/com.google.android.apps.chrome.MainIconBitmap}" drawable="bare" name="Bare" />
+  <item component="ComponentInfo{org.barebrowser/com.google.android.apps.chrome.MainIconBlueprint}" drawable="bare" name="Bare" />
+  <item component="ComponentInfo{org.barebrowser/com.google.android.apps.chrome.MainIconCodeSyntax}" drawable="bare" name="Bare" />
+  <item component="ComponentInfo{org.barebrowser/com.google.android.apps.chrome.MainIconCodeTerminal}" drawable="bare" name="Bare" />
+  <item component="ComponentInfo{org.barebrowser/com.google.android.apps.chrome.MainIconGoldenGate}" drawable="bare" name="Bare" />
+  <item component="ComponentInfo{org.barebrowser/com.google.android.apps.chrome.MainIconTajMahal}" drawable="bare" name="Bare" />
   <item component="ComponentInfo{ru.bpc.mobilebank.bpc/android.svat.bpcbt.com.modulesplash.SplashActivity}" drawable="baridimob" name="Baridimob" />
   <item component="ComponentInfo{me.austinhuang.instagrabber/awais.instagrabber.activities.MainActivity}" drawable="barinsta" name="Barinsta" />
   <item component="ComponentInfo{me.austinhuang.instagrabber/awais.instagrabber.activities.Main}" drawable="barinsta" name="Barinsta" />
@@ -12975,6 +12985,7 @@
   <item component="ComponentInfo{com.prpr.musedash/com.unity3d.player.UnityPlayerActivity}" drawable="muse_dash" name="Muse Dash" />
   <item component="ComponentInfo{com.prpr.musedash/com.fiveplay.mod.RMS.Recovery}" drawable="muse_dash" name="Muse Dash" />
   <item component="ComponentInfo{com.prpr.musedash/com.min.n.MainActivity}" drawable="muse_dash" name="Muse Dash" />
+  <item component="ComponentInfo{com.facebook.aura/com.facebook.aura.main.AuraMainActivity}" drawable="muse_from_meta" name="Muse from Meta" />
   <item component="ComponentInfo{com.kwasow.musekit/com.kwasow.musekit.MainActivity}" drawable="musekit" name="Musekit" />
   <item component="ComponentInfo{com.musescore.playerlite/com.musescoremobile.MainActivity}" drawable="musescore" name="MuseScore" />
   <item component="ComponentInfo{com.musescore.playerlite/com.zoontek.rnbootsplash.RNBootSplashActivity}" drawable="musescore" name="MuseScore" />
@@ -23247,6 +23258,7 @@
   <item component="ComponentInfo{eu.ottop.yamlauncher/eu.ottop.yamlauncher.MainActivity}" drawable="yam_launcher" name="YAM Launcher" />
   <item component="ComponentInfo{ru.yamaguchi.android/io.imshop.development.MainActivity}" drawable="yamaguchi" name="Yamaguchi" />
   <item component="ComponentInfo{jp.co.yamap/jp.co.yamap.view.activity.HomeActivity}" drawable="yamap" name="YAMAP" />
+  <item component="ComponentInfo{com.hush.yamby/com.hush.yamby.default_icon}" drawable="yamby" name="Yamby" />
   <item component="ComponentInfo{ru.bluecat.yandexmapspatcher/ru.bluecat.yandexmapspatcher.Home}" drawable="yandex_maps_patcher" name="Yandex Maps Patcher" />
   <item component="ComponentInfo{ru.yandex.taximeter/ru.yandex.taximeter.yandex_driver.MainActivity}" drawable="yandex_pro" name="Yandex Pro" />
   <item component="ComponentInfo{com.yandex.yango/ru.yandex.taxi.activity.MainActivity}" drawable="yango" name="Yango" />
