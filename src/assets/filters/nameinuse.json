@@ -19,6 +19,10 @@
       "existing_drawable": "setedit"
     },
     {
+      "id": "com.theporter.android.customerapp/com.theporter.android.customerapp.RootActivity",
+      "existing_drawable": "porter"
+    },
+    {
       "id": "com.sonymobile.fmradio/com.sonymobile.fmradio.ui.FmRadioActivity",
       "existing_drawable": "generic_fm_radio"
     },
@@ -2445,6 +2449,10 @@
     {
       "id": "com.openapi.ks.chat/com.openapi.ks.chatfree.ui.main.LaunchActivity",
       "existing_drawable": "kimi"
+    },
+    {
+      "id": "com.voyager.voyager/com.voyager.voyager.MainActivity",
+      "existing_drawable": "voyager"
     },
     {
       "id": "app.zeusln.zeus/app.zeusln.zeus.MainActivity",
