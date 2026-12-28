@@ -207,6 +207,10 @@
       "existing_drawable": "bump"
     },
     {
+      "id": "com.tomsmucenieks.asimplevibrator/com.tomsmucenieks.asimplevibrator.SplashActivityReal",
+      "existing_drawable": "generic_calculator_plus_minus_multi_equal"
+    },
+    {
       "id": "it.belloworld.mercurygram/org.telegram.messenger.TurboIcon",
       "existing_drawable": "mercurygram"
     },
@@ -751,10 +755,6 @@
       "existing_drawable": "swiggy"
     },
     {
-      "id": "ru.sberbank.sberkids/ru.sberbank.sberkids.icons.GraffitiAlias",
-      "existing_drawable": "sberbank"
-    },
-    {
       "id": "com.metrolist.music/com.metrolist.android.MainActivityOriginal",
       "existing_drawable": "metrolist"
     },
@@ -815,10 +815,6 @@
       "existing_drawable": "metrolist"
     },
     {
-      "id": "com.tmobile.tuesdays/com.telekom.tworld.dashboard.HolidayAppIcon",
-      "existing_drawable": "t_mobile"
-    },
-    {
       "id": "com.antutu.ABenchMark/com.winlator.star.MainActivity",
       "existing_drawable": "antutu_benchmark"
     },
@@ -835,24 +831,8 @@
       "existing_drawable": "quetta"
     },
     {
-      "id": "com.ftband.mono/com.ftband.mono.NewYear",
-      "existing_drawable": "monobank"
-    },
-    {
       "id": "pl.pkobp.iko/pl.pkobp.iko.feature.startup.ExportedStartupActivity",
       "existing_drawable": "iko"
-    },
-    {
-      "id": "com.gamovation.chessclubpilot/com.google.android.archive.ReactivateActivity",
-      "existing_drawable": "generic_chess"
-    },
-    {
-      "id": "com.chess/com.google.android.archive.ReactivateActivity",
-      "existing_drawable": "generic_chess"
-    },
-    {
-      "id": "com.vaibhavkalpe.android.khatabook/com.khatabook.bahikhata.app.main.activities.MainActivity.Diwali",
-      "existing_drawable": "khatabook"
     },
     {
       "id": "com.posteitaliane.spim/it.posteitaliane.app.splash.SplashActivity",
@@ -903,12 +883,12 @@
       "existing_drawable": "discord"
     },
     {
-      "id": "net.bac.sbe.android/w\u05d6\u0431\u03a6\u03b8\u0430.m\u0414\u0632\u042c\u03a8\u05e5.k\u03c3\u03c5\u03b3\u044e\u039f.z\u0447\u0449\u0415\u043e\u0635.v\u05e9\u0431\u0639\u039a\u03b8",
-      "existing_drawable": "banca_movil"
+      "id": "dev.goodwy.rphone/dev.goodwy.rphone.ContactsLauncherAlias",
+      "existing_drawable": "generic_dialer"
     },
     {
-      "id": "com.ftw_and_co.happn/com.ftw_and_co.happn.MainActivity",
-      "existing_drawable": "happn"
+      "id": "net.bac.sbe.android/w\u05d6\u0431\u03a6\u03b8\u0430.m\u0414\u0632\u042c\u03a8\u05e5.k\u03c3\u03c5\u03b3\u044e\u039f.z\u0447\u0449\u0415\u043e\u0635.v\u05e9\u0431\u0639\u039a\u03b8",
+      "existing_drawable": "banca_movil"
     },
     {
       "id": "com.msob7y.namida/com.msob7y.namida.MonetIcon",
@@ -927,10 +907,6 @@
       "existing_drawable": "quick_search"
     },
     {
-      "id": "org.moire.opensudoku/org.moire.opensudoku.MainActivity",
-      "existing_drawable": "generic_sudoku"
-    },
-    {
       "id": "io.ente.auth/io.ente.auth.IconOG",
       "existing_drawable": "ente_auth"
     },
@@ -939,24 +915,12 @@
       "existing_drawable": "pixel_tips"
     },
     {
-      "id": "com.myntra.android/com.myntra.android.activities.react.ReactActivity.EORS_PRIMARY",
-      "existing_drawable": "myntra"
-    },
-    {
       "id": "ru.yandex.translate/ru.yandex.translate.ui.activities.LauncherActivityRebrandingIcon",
       "existing_drawable": "yandex_translate"
     },
     {
-      "id": "org.missingmaps.mapswipe/org.missingmaps.mapswipe.MainActivity",
-      "existing_drawable": "mapswipe"
-    },
-    {
       "id": "network.loki.messenger/network.loki.messenger.Notes",
       "existing_drawable": "session"
-    },
-    {
-      "id": "co.amo.android.location/co.amo.location.appicons.AppIconActivityClub1",
-      "existing_drawable": "bump"
     },
     {
       "id": "com.google.android.apps.tips/com.google.android.apps.tips.fortnite.p9a.ppl",
@@ -979,14 +943,6 @@
       "existing_drawable": "tunein_radio"
     },
     {
-      "id": "com.myntra.android/com.myntra.android.activities.react.ReactActivity.CHRISTMAS_PRIMARY",
-      "existing_drawable": "myntra"
-    },
-    {
-      "id": "com.taobao.idlefish/com.taobao.fleamarket.home.activity.AppIcon_Skin_Cosmic",
-      "existing_drawable": "idle_fish"
-    },
-    {
       "id": "net.pluservice.unicoc/com.hitachiapp.LaunchActivity",
       "existing_drawable": "unico"
     },
@@ -995,20 +951,12 @@
       "existing_drawable": "pixel_tips"
     },
     {
-      "id": "com.miui.videoplayer/com.miui.video.global.app.ExpAlias26120201",
-      "existing_drawable": "mi_video"
-    },
-    {
       "id": "net.waterfox.android.release/net.waterfox.android.release.AppWaterfox2011To2014",
       "existing_drawable": "waterfox"
     },
     {
       "id": "io.github.yamin8000.dooz/io.github.yamin8000.dooz.ui.MainActivity",
       "existing_drawable": "dooz"
-    },
-    {
-      "id": "com.nekki.vector/com.nekki.vector.shell.MainActivity",
-      "existing_drawable": "vector"
     },
     {
       "id": "com.starhub.csselfhelp/t\u041d\u05d9\u043e\u05df\u03a4.a\u043e\u044a\u05dd\u0443\u0428.s\u0445\u03b8\u05e9\u05de\u043a.i\u0395\u0632\u0425\u0446\u0449",
@@ -1025,10 +973,6 @@
     {
       "id": "com.kakao.taxi/com.appsfolder.livebridge.MainActivity",
       "existing_drawable": "kakao_t"
-    },
-    {
-      "id": "com.vivaaerobus.app/com.vivaaerobus.app.splash.presentation.appIcon.HolidaysAppIcon",
-      "existing_drawable": "viva"
     },
     {
       "id": "ru.yandex.mail/ru.yandex.mail.ui.LoginActivity_ny",
@@ -1049,6 +993,10 @@
     {
       "id": "com.nhn.android.band/com.nhn.android.band.SplashActivityDefault",
       "existing_drawable": "band"
+    },
+    {
+      "id": "nu.gpu.nagramxturbo/org.telegram.messenger.PaperBoxIcon",
+      "existing_drawable": "telegram"
     },
     {
       "id": "com.tuyware.jsongenie/com.tuyware.jsongenie.MainActivity",

@@ -71,6 +71,10 @@
       "existing_drawable": "prayer_times"
     },
     {
+      "id": "com.tuyafeng.orientationlock/com.tuyafeng.orientationlock.MainActivity",
+      "existing_drawable": "generic_rotation"
+    },
+    {
       "id": "cl.bancochile.mi_banco/cl.bancochile.mi_banco.kcfqcczAwrFqa",
       "existing_drawable": "mi_banco"
     },
@@ -3131,10 +3135,6 @@
       "existing_drawable": "download_progress_plus_plus"
     },
     {
-      "id": "be.carrefour.singleapp/be.carrefour.singleapp.MainActivity",
-      "existing_drawable": "carrefour"
-    },
-    {
       "id": "com.orange.myorange.obe/com.orange.splash.ui.OnboardingActivity",
       "existing_drawable": "moj_orange"
     },
@@ -3149,10 +3149,6 @@
     {
       "id": "com.cronoprice.sudoku/com.cronoprice.sudoku.MainActivity",
       "existing_drawable": "libresudoku"
-    },
-    {
-      "id": "com.archivetune.app/com.ryanheise.audioservice.AudioServiceActivity",
-      "existing_drawable": "archivetune"
     },
     {
       "id": "com.mobilelegends.hwag/com.moba.unityplugin.MobaGameMainActivityWithExtractor",
@@ -3379,14 +3375,6 @@
       "existing_drawable": "flashy"
     },
     {
-      "id": "com.mitelelite/com.mediaset.mediasetplay.ui.main.MainActivity",
-      "existing_drawable": "mediaset_infinity"
-    },
-    {
-      "id": "com.ram.chocolate.search/com.ram.chocolate.search.activity.MainActivity",
-      "existing_drawable": "generic_search"
-    },
-    {
       "id": "com.hastamev.bare/com.hastamev.dashboard.activities.MainActivity",
       "existing_drawable": "bare"
     },
@@ -3461,10 +3449,6 @@
     {
       "id": "com.gojet.app/com.gojet.app.MainActivity",
       "existing_drawable": "jet"
-    },
-    {
-      "id": "com.nikoala.sudoku/com.nikoala.sudoku.MainActivity",
-      "existing_drawable": "libresudoku"
     },
     {
       "id": "com.plaincode.xclinometer/com.plaincode.clinometer.activity.ClinometerActivity",
@@ -3547,10 +3531,6 @@
       "existing_drawable": "bbc_sport"
     },
     {
-      "id": "com.ttshopapp.shop/com.ss.android.ugc.aweme.splash.SplashActivity",
-      "existing_drawable": "tiktok_shop"
-    },
-    {
       "id": "com.gcteam.tonote/com.gcteam.tonote.main.MainActivity",
       "existing_drawable": "samsung_notes"
     },
@@ -3573,10 +3553,6 @@
     {
       "id": "com.light.simplephotowidget/com.light.simplephotowidget.MainActivity",
       "existing_drawable": "simple_photo_widget"
-    },
-    {
-      "id": "com.oranges.instadownload/com.vakarux.instadownload.MainActivity",
-      "existing_drawable": "tiktokdownloader"
     },
     {
       "id": "com.osint.tools/com.osint.tools.MainActivity",
@@ -3639,10 +3615,6 @@
       "existing_drawable": "generic_shell"
     },
     {
-      "id": "com.kosmo.trum/com.kosmo.trum.module_home.HomeActivityNew",
-      "existing_drawable": "loklok"
-    },
-    {
       "id": "com.wetalk.android/com.wetalk.android.activities.SplashActivity",
       "existing_drawable": "generic_dialer"
     },
@@ -3687,28 +3659,12 @@
       "existing_drawable": "parabox"
     },
     {
-      "id": "dev.goodwy.rphone/dev.goodwy.rphone.ContactsLauncherAlias",
-      "existing_drawable": "generic_contacts"
-    },
-    {
-      "id": "dev.goodwy.rphone/dev.goodwy.rphone.MainActivityDefaultIcon",
-      "existing_drawable": "generic_dialer"
-    },
-    {
       "id": "com.shpavda.moneybox/com.shpavda.moneybox.MainActivity",
       "existing_drawable": "moneybox"
     },
     {
-      "id": "com.cricbuzz.android.morphe/com.cricbuzz.android.lithium.app.view.activity.NyitoActivity",
-      "existing_drawable": "cricbuzz"
-    },
-    {
       "id": "ott.strongbyizzy/tv.vhx.LauncherActivity",
       "existing_drawable": "strong"
-    },
-    {
-      "id": "com.docreader.readerdocument/com.alldoucment.reader.viewer.activity.SplashActivity",
-      "existing_drawable": "document_reader"
     },
     {
       "id": "tapstudio.photoremove.unwanted.object/tapstudio.photoremove.unwanted.object.main.privacy.SelfieCamera14PrivacyActivity",
@@ -3721,10 +3677,6 @@
     {
       "id": "com.falcon.notepad/com.falcon.notepad.ui.activity.SplashScreenActivity",
       "existing_drawable": "samsung_notes"
-    },
-    {
-      "id": "classic.pdf.reader.viewer.djvu.epub.fb2.txt.mobi.book.reader.lirbi.libri/com.foobnix.ui2.MainTabs2",
-      "existing_drawable": "generic_pdf_file"
     },
     {
       "id": "tic.tac.toe.two.player.board.games/com.common.common.act.v2.BaseAgentAct",
@@ -3743,16 +3695,8 @@
       "existing_drawable": "notification_history"
     },
     {
-      "id": "com.pdfreader.viewer.editor.lite/com.editor.pdfreader.activities.SplashActivity",
-      "existing_drawable": "generic_pdf_file"
-    },
-    {
       "id": "com.mothur.plus/com.mothur.plus.MainActivity",
       "existing_drawable": "teo"
-    },
-    {
-      "id": "com.app.calculator.vault.hider/com.android.launcher3.icon_disguise6",
-      "existing_drawable": "generic_calculator_plus_minus_multi_equal"
     },
     {
       "id": "com.aistudio.aurafitness.kxmpzq/com.example.MainActivity",
@@ -3769,10 +3713,6 @@
     {
       "id": "org.ultimatum.ultimatumdev/com.google.android.apps.chrome.Main",
       "existing_drawable": "ultimatum"
-    },
-    {
-      "id": "com.tomsmucenieks.asimplevibrator/com.tomsmucenieks.asimplevibrator.SplashActivityFake",
-      "existing_drawable": "generic_calculator_plus_minus_multi_equal"
     },
     {
       "id": "com.ceydapp.musicdownloader.mp3download.musicplayer/com.ceydapp.musicdownloader.mp3download.musicplayer.Activitys.akm_splashActivity",
@@ -3831,10 +3771,6 @@
       "existing_drawable": "smart"
     },
     {
-      "id": "com.sonymobile.exactcalculator/com.sonymobile.exactcalculator.Calculator",
-      "existing_drawable": "generic_calculator_plus_minus_multi_equal"
-    },
-    {
       "id": "com.sony.tvsideview.videoph/com.sony.tvsideview.MainActivity",
       "existing_drawable": "generic_player"
     },
@@ -3871,10 +3807,6 @@
       "existing_drawable": "easy_launcher"
     },
     {
-      "id": "app.adityanarvekar.mpvex/app.adityanarvekar.mpvex.MainActivity",
-      "existing_drawable": "just_player"
-    },
-    {
       "id": "speaker.cleaner.water.eject.remover.dust.removal.volume.booster.fix.sound/speaker.cleaner.water.eject.remover.dust.removal.volume.booster.fix.sound.ui.activity.SplashActivity",
       "existing_drawable": "speaker_cleaner"
     },
@@ -3885,10 +3817,6 @@
     {
       "id": "com.dezumondo.awidgets.kustom.pack/com.dezumondo.awidgets.kustom.pack.MainActivity",
       "existing_drawable": "android_widgets"
-    },
-    {
-      "id": "com.calculator.aicalculator.simplecalculator.allinone/com.calculator.aicalculator.simplecalculator.allinone.activity.SplashActivity",
-      "existing_drawable": "generic_calculator_plus_minus_multi_equal"
     },
     {
       "id": "com.google.android.deskclock1/com.android.deskclock.DeskClock",
@@ -3917,10 +3845,6 @@
     {
       "id": "swiftflyers.weightloss.workout.athome/com.weightloss.athome.butt.splash.SplashActivity",
       "existing_drawable": "home_workout"
-    },
-    {
-      "id": "com.jahertor.voicerecorder/com.jahertor.voicerecorder.views.MainActivity",
-      "existing_drawable": "generic_microphone"
     },
     {
       "id": "gr.xe.android/gr.xe.android.deeplinks.EmptyForDeeplinkActivity",
@@ -3967,20 +3891,12 @@
       "existing_drawable": "generic_lock"
     },
     {
-      "id": "maps.jaoloonda.android.aaad_c04305/com.thekirankumar.youtubeauto2.activity.MainPhoneActivity",
-      "existing_drawable": "youtube"
-    },
-    {
       "id": "ru.lumisound.app/ru.lumisound.app.MainActivity",
       "existing_drawable": "lumi"
     },
     {
       "id": "com.serhio.wearinstaller/com.serhio.wearinstaller.MainActivity",
       "existing_drawable": "wear_installer"
-    },
-    {
-      "id": "com.miui.packageinstaller/com.rosan.installer.ui.activity.LauncherAlias",
-      "existing_drawable": "installerx"
     },
     {
       "id": "in.portlabs.pulse/in.portlabs.pulse.MainActivity",
@@ -4001,10 +3917,6 @@
     {
       "id": "video.like.rustore/com.yy.iheima.startup.MainActivity",
       "existing_drawable": "likee"
-    },
-    {
-      "id": "hpl.apps.android.math/hpl.apps.android.math.MainActivity",
-      "existing_drawable": "generic_calculator_plus_minus_multi_equal"
     },
     {
       "id": "com.voicetranslator.lte/com.voicetranslator.lte.activity.StartingActivity",
@@ -4035,10 +3947,6 @@
       "existing_drawable": "calendar"
     },
     {
-      "id": "com.nuvio.enhanced/com.nuvio.enhanced.IconDefault",
-      "existing_drawable": "nuvio"
-    },
-    {
       "id": "app.tidy.launcher/com.tidy.launcher.MainActivity",
       "existing_drawable": "tidy"
     },
@@ -4067,10 +3975,6 @@
       "existing_drawable": "aria"
     },
     {
-      "id": "com.piano.keyboard.learnpiano.chords.lessons.songs.app/com.app.base.ui.main.MainActivity",
-      "existing_drawable": "generic_piano"
-    },
-    {
       "id": "com.android.bbk.lockscreen4/com.android.bbk.lockscreen4.LockScreenActivity",
       "existing_drawable": "generic_lock"
     },
@@ -4097,10 +4001,6 @@
     {
       "id": "com.thegreatdanton.messages/com.thegreatdanton.messages.MainActivity",
       "existing_drawable": "messages"
-    },
-    {
-      "id": "dominoes.game.free.domino.online.dominos/com.google.firebase.MessagingUnityPlayerActivity",
-      "existing_drawable": "dominoes"
     },
     {
       "id": "com.nhyle.hyperionmaritime/com.nhyle.hyperionmaritime.MainActivity",
