@@ -162,15 +162,13 @@ declare global {
 
   interface AppState {
     /** The current display layout mode. */
-    view: 'list' | 'grid' | 'screens';
+    view: 'list' | 'grid';
     /** The current sorting key and direction (e.g., "req-desc"). */
     sort: string;
-    /** Sorting key and direction used by the screens view. */
-    screenSort: string;
     /** Sorting key and direction used by the contributor leaderboard. */
     contributorSort: string;
     /** Currently selected main tab. */
-    activeTab: 'requests' | 'screens' | 'top-icon-creators' | 'homescreens';
+    activeTab: 'requests' | 'top-icon-creators' | 'homescreens';
     /** The current search query string. */
     search: string;
     /** Whether the search query should be treated as a Regular Expression. */
@@ -195,8 +193,6 @@ declare global {
     currentData: AppEntry[];
     /** Array of currently loaded or available icon objects. */
     existingIcons: Icon[];
-    /** Screen membership graph used by screen and regex searches. */
-    screensData: Record<string, string[]>;
     /** Community home-screen submissions loaded from entries.json. */
     homeScreensData: HomeScreenEntry[];
     /** Monotonic token used to discard stale home-screen render callbacks. */

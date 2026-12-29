@@ -73,7 +73,6 @@ const CONFIG = {
     endpoint: 'assets/requests.json',
     excludedPackagesPath: 'assets/excluded_packages.json',
     requestsGraphPath: 'assets/requests_graph.json',
-    screensGraphPath: 'assets/screens_graph.json',
     prioritiesPath: 'assets/iconsyouneedmost.json',
     contributorPointsPath: 'assets/contributor_points.json',
     avatarsPath: 'assets/avatars/',
@@ -437,9 +436,7 @@ const App = {
     lastUpdate: null,
     activeTab: 'requests',
     contributorSort: DEFAULTS.contributorSort,
-    screensData: {},
     requestsGraph: {},
-    screenSort: 'req-desc',
   },
 
   dom: {
@@ -493,8 +490,6 @@ const App = {
     sortMenu: /** @type {any} */ (document.getElementById('sortMenu')),
     /** @type {HTMLSpanElement} */
     sortLabel: /** @type {any} */ (document.getElementById('sortLabel')),
-    screenSortBtn: /** @type {HTMLButtonElement} */ (document.getElementById('screenSortBtn')),
-    screenSortLabel: /** @type {HTMLSpanElement} */ (document.getElementById('screenSortLabel')),
     /** @type {string} */ defaultHeader: '',
   },
 };
@@ -2174,8 +2169,6 @@ const Data = {
     const query = Utils.parseSearchQuery(App.state.search).text;
     const needsGraphData =
       (App.state.regexMode && query.length > 0) ||
-      /^scr-\d+$/.test(query) ||
-      (App.state.view === 'screens' && App.state.activeTab !== 'top-icon-creators') ||
       App.state.activeTab === 'homescreens';
 
     if (needsGraphData) {
@@ -2216,13 +2209,11 @@ const Data = {
 
   /** Load graph datasets and rebuild the indices derived from them. */
   async loadGraphData() {
-    const [screensData, requestsGraph, homeScreensData] = await Promise.all([
-      this.fetchJson(CONFIG.data.screensGraphPath, {}),
+    const [requestsGraph, homeScreensData] = await Promise.all([
       this.fetchJson(CONFIG.data.requestsGraphPath, {}),
       this.fetchJson(CONFIG.data.homeScreensPath, []),
     ]);
 
-    App.state.screensData = screensData;
     App.state.requestsGraph = requestsGraph;
     App.state.homeScreensData = homeScreensData;
     this.buildGeoPrefixIndex();
@@ -2565,63 +2556,52 @@ const Data = {
 
     // Text Search
     if (query.text) {
-      const screenMatch = query.text.match(/^scr-(\d+)$/);
-      if (screenMatch) {
-        const screenId = `scr-${screenMatch[1]}`;
-        const screenComps = App.state.screensData?.[screenId];
-        if (screenComps) {
-          data = data.filter(app => screenComps.includes(app.componentName));
-        } else {
+      if (s.regexMode) {
+        try {
+          const regex = new RegExp(query.text, 'i');
+          const isUsSearch = query.text === '^us\\.';
+          const graph = App.state.requestsGraph;
+
+          data = data.filter((a) => {
+            if (regex.test(a.label) || regex.test(a.componentName)) return true;
+
+            if (isUsSearch) {
+              const comp = a.componentName;
+              const domain = comp.split('/')[0].split('.')[0];
+              if (domain === 'com' && !graph[comp]) return true;
+            }
+
+            const domainMatch = query.text.match(/^\^([a-z]+)\\\./);
+            if (domainMatch) {
+              const searchDomain = domainMatch[1];
+              const comp = a.componentName;
+              const graph = App.state.requestsGraph;
+              if (graph[comp]) {
+                const neighbors = Object.keys(graph[comp]);
+                return neighbors.some(n => n.split('/')[0].split('.')[0] === searchDomain);
+              }
+            }
+            const multiDomainMatch = query.text.match(/^\^\(([a-z|]+)\)\\\./);
+            if (multiDomainMatch) {
+              const searchDomains = multiDomainMatch[1].split('|');
+              const comp = a.componentName;
+              const graph = App.state.requestsGraph;
+              if (graph[comp]) {
+                const neighbors = Object.keys(graph[comp]);
+                return neighbors.some(n => searchDomains.includes(n.split('/')[0].split('.')[0]));
+              }
+              return false;
+            }
+          });
+        } catch {
           data = [];
         }
       } else {
-        if (s.regexMode) {
-          try {
-            const regex = new RegExp(query.text, 'i');
-            const isUsSearch = query.text === '^us\\.';
-            const graph = App.state.requestsGraph;
-            
-            data = data.filter((a) => {
-              if (regex.test(a.label) || regex.test(a.componentName)) return true;
-              
-              if (isUsSearch) {
-                const comp = a.componentName;
-                const domain = comp.split('/')[0].split('.')[0];
-                if (domain === 'com' && !graph[comp]) return true;
-              }
-              
-              const domainMatch = query.text.match(/^\^([a-z]+)\\\./);
-              if (domainMatch) {
-                const searchDomain = domainMatch[1];
-                const comp = a.componentName;
-                const graph = App.state.requestsGraph;
-                if (graph[comp]) {
-                  const neighbors = Object.keys(graph[comp]);
-                  return neighbors.some(n => n.split('/')[0].split('.')[0] === searchDomain);
-                }
-              }
-              const multiDomainMatch = query.text.match(/^\^\(([a-z|]+)\)\\\./);
-              if (multiDomainMatch) {
-                const searchDomains = multiDomainMatch[1].split('|');
-                const comp = a.componentName;
-                const graph = App.state.requestsGraph;
-                if (graph[comp]) {
-                  const neighbors = Object.keys(graph[comp]);
-                  return neighbors.some(n => searchDomains.includes(n.split('/')[0].split('.')[0]));
-                }
-                return false;
-              }
-            });
-          } catch {
-            data = [];
-          }
-        } else {
-          const term = query.text.toLowerCase();
-          data = data.filter((a) =>
-            a.label.toLowerCase().includes(term) ||
-            a.componentName.toLowerCase().includes(term)
-          );
-        }
+        const term = query.text.toLowerCase();
+        data = data.filter((a) =>
+          a.label.toLowerCase().includes(term) ||
+          a.componentName.toLowerCase().includes(term)
+        );
       }
     }
 
@@ -2736,10 +2716,8 @@ const Data = {
     }
     if (params.has('view')) {
       const v = params.get('view');
-      if (v === 'list' || v === 'grid' || v === 'screens') {
+      if (v === 'list' || v === 'grid') {
         App.state.view = v;
-        // Screens are a view of the requests tab, not a separate tab.
-        App.state.activeTab = 'requests';
       }
     }
     if (params.has('regex')) {
@@ -2772,10 +2750,6 @@ const Data = {
         t === 'homescreens'
       ) {
         App.state.activeTab = t;
-      } else if (t === 'screens') {
-        // Kept for old links; newer URLs use view=screens.
-        App.state.activeTab = 'requests';
-        App.state.view = 'screens';
       }
     }
     if (params.has('sort')) {
@@ -2884,17 +2858,6 @@ const UI = {
     { value: 'rand', label: 'Random' },
   ],
 
-  screenSortOptions: [
-    { value: 'req-desc', label: 'Most requested' },
-    { value: 'req-asc', label: 'Least requested' },
-    { value: 'inst-desc', label: 'Most installed' },
-    { value: 'inst-asc', label: 'Least installed' },
-    { value: 'missing-desc', label: 'Most icons' },
-    { value: 'missing-asc', label: 'Least icons' },
-    { value: 'easy-desc', label: 'Easiest' },
-    { value: 'easy-asc', label: 'Hardest' },
-  ],
-
   contributorSortOptions: [
     { value: 'balance-desc', label: 'Highest balance' },
     { value: 'balance-asc', label: 'Lowest balance' },
@@ -2909,13 +2872,9 @@ const UI = {
   ],
 
   syncTabState() {
-    const activeTab = App.state.activeTab === 'screens'
-      ? 'requests'
-      : App.state.activeTab;
-
     document.querySelectorAll('#mainTabs .tab').forEach((tab) => {
       const el = /** @type HTMLElement */ (tab);
-      el.classList.toggle('active', el.dataset.tab === activeTab);
+      el.classList.toggle('active', el.dataset.tab === App.state.activeTab);
     });
   },
 
@@ -3145,20 +3104,6 @@ const UI = {
 
     App.dom.sortBtn.addEventListener('click', () => this.showSortMenu());
 
-    App.dom.screenSortBtn?.addEventListener('click', () => {
-      const menu = App.dom.sortMenu;
-      menu.innerHTML = UI.screenSortOptions.map(opt => `
-        <div class="ctx-item ${App.state.screenSort === opt.value ? 'active' : ''}" 
-            data-action="screen-sort-option" data-value="${opt.value}">
-          <span>${opt.label}</span>
-        </div>
-      `).join('');
-      const rect = App.dom.screenSortBtn.getBoundingClientRect();
-      menu.style.left = rect.left + 'px';
-      menu.style.top = (rect.bottom + 8) + 'px';
-      menu.showPopover();
-    });    
-
     App.dom.viewBtn.addEventListener('click', () => {
       const menu = App.dom.sortMenu;
       menu.innerHTML = `
@@ -3167,9 +3112,6 @@ const UI = {
         </div>
         <div class="ctx-item ${App.state.view === 'grid' && App.state.activeTab === 'requests' ? 'active' : ''}" data-action="view-option" data-value="grid">
           <span>Grid</span>
-        </div>
-        <div class="ctx-item ${App.state.view === 'screens' && App.state.activeTab === 'requests' ? 'active' : ''}" data-action="view-option" data-value="screens">
-          <span>Screens</span>
         </div>
       `;
       const rect = App.dom.viewBtn.getBoundingClientRect();
@@ -3501,15 +3443,9 @@ const UI = {
 
         if (action === 'view-option') {
           const value = actionEl.dataset.value;
-          if (value === 'screens') {
-            App.state.activeTab = 'requests';
-            App.state.view = 'screens';
-            App.dom.viewLabel.textContent = 'Screens';
-          } else {
-            App.state.activeTab = 'requests';
-            App.state.view = value === 'grid' ? 'grid' : 'list';
-            App.dom.viewLabel.textContent = value === 'grid' ? 'Grid' : 'Table';
-          }
+          App.state.activeTab = 'requests';
+          App.state.view = value === 'grid' ? 'grid' : 'list';
+          App.dom.viewLabel.textContent = value === 'grid' ? 'Grid' : 'Table';
           App.dom.sortMenu.hidePopover();
           this.render();
           return;
@@ -3531,36 +3467,6 @@ const UI = {
           }
           App.dom.sortMenu.hidePopover();
           this.render();
-          return;
-        }
-
-        if (action === 'screen-sort-option') {
-          const value = actionEl.dataset.value;
-          if (!value) return;
-          App.state.screenSort = value;
-          App.dom.screenSortLabel.textContent = actionEl.textContent.trim();
-          App.dom.sortMenu.hidePopover();
-          this.render();
-          return;
-        }
-
-        if (action === 'screen-add-to-plan') {
-          const screenId = actionEl.dataset.screenId;
-          if (screenId && App.state.screensData[screenId]) {
-            const ids = App.state.screensData[screenId];
-            ids.forEach(id => {
-              const app = App.state.idMap.get(id);
-              if (app && !App.state.contribution.some(a => a.componentName === id)) {
-                App.state.contribution.push(app);
-                const tags = App.state.appTags.get(id) || new Set();
-                tags.add('plan');
-                App.state.appTags.set(id, tags);
-              }
-            });
-            UI.saveContribution();
-            UI.updateContributionBadge();
-            Components.Toast.show(`${ids.length} icons added to plan`);
-          }
           return;
         }
 
@@ -3947,17 +3853,11 @@ const UI = {
     }
 
     const s = App.state;
-    if (s.view === 'screens') {
-      App.dom.viewLabel.textContent = 'Screens';
-    } else if (s.view === 'grid') {
-      App.dom.viewLabel.textContent = 'Grid';
-    } else {
-      App.dom.viewLabel.textContent = 'Table';
-    }
+    App.dom.viewLabel.textContent = s.view === 'grid' ? 'Grid' : 'Table';
     App.dom.container.innerHTML = '';
     App.dom.container.style.position = '';
     App.dom.container.style.height = '';
-    App.dom.container.className = s.view === 'grid' ? 'grid-container' : s.view === 'screens' ? 'screens-grid' : '';
+    App.dom.container.className = s.view === 'grid' ? 'grid-container' : '';
 
     this.generateFilters();
     this.syncFilterTagState();
@@ -3981,21 +3881,7 @@ const UI = {
       });
     }
 
-    if (App.state.view === 'screens' && App.state.activeTab === 'requests') {
-      App.dom.sortBtn.classList.add('is-hidden');
-      App.dom.screenSortBtn.classList.remove('is-hidden');
-      document.getElementById('filterContainer')?.classList.add('is-hidden');
-      App.dom.mobileFilterBtn.classList.add('is-hidden');
-      const activeLabel = UI.screenSortOptions.find(o => o.value === s.screenSort)?.label || 'Most requested';
-      App.dom.screenSortLabel.textContent = activeLabel;
-      App.dom.listHeader.style.display = 'none';
-      App.dom.sentinel.style.display = 'none';
-      this.renderScreens();
-      return;
-    }
-
     App.dom.sortBtn.classList.remove('is-hidden');
-    App.dom.screenSortBtn.classList.add('is-hidden');
     document.getElementById('filterContainer')?.classList.remove('is-hidden');
     App.dom.mobileFilterBtn.classList.remove('is-hidden');
 
@@ -4004,7 +3890,6 @@ const UI = {
       this.updateHeader();
       App.dom.listHeader.style.display = s.view === 'list' ? 'grid' : 'none';
       App.dom.sentinel.style.display = '';
-      App.dom.screenSortBtn.classList.add('is-hidden');
       document.querySelector('.controls')?.classList.remove('is-hidden');
       return;
     }
@@ -4014,7 +3899,6 @@ const UI = {
 
     App.dom.listHeader.style.display = s.view === 'list' ? 'grid' : 'none';
     App.dom.sentinel.style.display = '';
-    App.dom.screenSortBtn.classList.add('is-hidden');
     document.querySelector('.controls')?.classList.remove('is-hidden');
   },
 
@@ -4031,8 +3915,7 @@ const UI = {
     const isList =
       !s.lowQualityActive &&
       !s.contributionActive &&
-      s.activeTab === 'requests' &&
-      s.view !== 'screens';
+      s.activeTab === 'requests';
     const renderedCount = isList ? s.renderedCount : 0;
     const scrollY = window.scrollY;
 
@@ -4296,162 +4179,6 @@ const UI = {
     }
   },
 
-  renderScreens() {
-    const s = App.state;
-    
-    App.dom.container.innerHTML = '';
-    App.dom.container.removeAttribute('style');
-    App.dom.container.className = 'screens-grid view-screens'; 
-    
-    App.dom.sbBar.classList.remove('visible');
-
-    const screens = s.screensData;
-    if (!screens || Object.keys(screens).length === 0) {
-      App.dom.container.innerHTML = '<div class="empty-state"><h3>No screens yet</h3><p>Screens will appear after email parsing.</p></div>';
-      return;
-    }
-
-    let entries = Object.entries(screens).map(([id, ids]) => {
-      let totalReq = 0;
-      let totalInst = 0;
-      let easyCount = 0;
-      let supportedCount = 0;
-      /** @type {{ drawable: string, label: string }[]} */
-      const previewIcons = [];
-
-      ids.forEach(comp => {
-        const app = s.idMap.get(comp);
-        if (!app) return;
-        totalReq += app.requestCount || 0;
-        const inst = Utils.parseInstalls(app.installs);
-        if (inst > 0) totalInst += inst;
-        const tags = s.appTags.get(comp);
-        if (tags?.has('easy')) easyCount++;
-        if (tags?.has('supported')) supportedCount++;
-        
-        if (previewIcons.length < 4) {
-          previewIcons.push({
-            drawable: app.drawable,
-            label: app.label,
-          });
-        }
-      });
-
-      return {
-        id,
-        ids,
-        count: ids.length,
-        sumReq: totalReq,
-        sumInst: totalInst,
-        easyPct: ids.length ? Math.round(easyCount / ids.length * 100) : 0,
-        supportedCount,
-        previewIcons,
-      };
-    });
-
-    const [sortKey, sortDir] = s.screenSort.split('-');
-    entries.sort((a, b) => {
-      let cmp = 0;
-      if (sortKey === 'missing') cmp = a.count - b.count;
-      else if (sortKey === 'req') cmp = a.sumReq - b.sumReq;
-      else if (sortKey === 'inst') cmp = a.sumInst - b.sumInst;
-      else if (sortKey === 'easy') cmp = a.easyPct - b.easyPct;
-      return sortDir === 'desc' ? -cmp : cmp;
-    });
-
-    const query = Utils.parseSearchQuery(s.search);
-    const activeFilters = new Set([...s.activeFilters, ...query.tags]);
-
-    if (query.text) {
-      entries = entries.filter(screen => {
-        return screen.ids.some(comp => {
-          const app = s.idMap.get(comp);
-          if (!app) return false;
-
-          if (s.regexMode) {
-            try {
-              const regex = new RegExp(query.text, 'i');
-              return regex.test(app.label) || regex.test(app.componentName);
-            } catch { return false; }
-          } else {
-            const term = query.text.toLowerCase();
-            return app.label.toLowerCase().includes(term) ||
-              app.componentName.toLowerCase().includes(term);
-          }
-        });
-      });
-    }
-
-    if (entries.length === 0) {
-      App.dom.container.innerHTML = '<div class="empty-state"><svg><use href="#ic-search"/></svg><h3>No screens found</h3><p>Try adjusting your search or filters.</p></div>';
-      App.dom.container.className = '';
-      return;
-    }    
-
-    entries.forEach(screen => {
-      const card = document.createElement('div');
-      card.className = 'screen-card';
-      card.dataset.screenId = screen.id;
-
-      let previewHtml = '<div class="screen-preview">';
-      screen.previewIcons.forEach(icon => {
-        previewHtml += '<img src="' + CONFIG.data.assetsPath + icon.drawable + CONFIG.data.iconExtension + '" class="screen-preview-icon" loading="lazy" onerror="this.style.display=\'none\'" alt="' + icon.label + '" />';
-      });
-      previewHtml += '</div>';
-
-      const iconLabel = screen.count === 1 ? 'icon' : 'icons';
-      const reqLabel = screen.count === 1 ? 'request' : 'requests';
-      const supLabel = screen.supportedCount === 1 ? 'supported icon' : 'supported icons';
-
-      card.innerHTML = 
-        (screen.supportedCount > 0 ? '<span class="status-pill status-supported screen-card-supported">' + screen.supportedCount + ' ' + supLabel + '</span>' : '') +
-        previewHtml +
-        (function() {
-          const countries = new Set();
-          const graph = App.state.requestsGraph;
-          if (graph) {
-            screen.ids.forEach(comp => {
-              const domain = comp.split('/')[0].split('.')[0];
-              if (ISO_COUNTRIES.has(domain)) {
-                countries.add(domain);
-              } else if (graph[comp]) {
-                const geoNeighbors = Object.keys(graph[comp]).filter(n => ISO_COUNTRIES.has(n.split('/')[0].split('.')[0]));
-                if (geoNeighbors.length > 0) {
-                  geoNeighbors.forEach(n => countries.add(n.split('/')[0].split('.')[0]));
-                } else {
-                  countries.add('us');
-                }
-              } else {
-                countries.add('us');
-              }
-            });
-          }
-          const arr = [...countries].sort();
-          const countryStr = arr.length > 3 ? 'global' : arr.join(', ');
-          return '<div class="screen-card-header"><span>' + screen.id + '</span>' + (countryStr ? '<span class="screen-card-countries">' + countryStr + '</span>' : '') + '</div>';
-        })() +
-        '<div class="screen-card-description">' + screen.count + ' ' + iconLabel + '</div>' +
-        '<div class="screen-card-description">' + Utils.compactNumber(screen.sumReq) + ' ' + reqLabel + '</div>' +
-        (screen.sumInst > 0 ? '<div class="screen-card-description">' + Utils.compactNumber(screen.sumInst) + ' installs</div>' : '') +   
-        (screen.easyPct > 0 ? '<div class="screen-card-description">' + screen.easyPct + '% easy</div>' : '') +
-        '<button class="screen-card-add-to-plan" data-action="screen-add-to-plan" data-screen-id="' + screen.id + '" title="Add to plan"><svg><use href="#ic-add-to-plan"/></svg></button>';
-
-      card.addEventListener('click', (e) => {
-        if (e.target instanceof HTMLElement && e.target.closest('[data-action]')) return;
-        App.state.activeTab = 'requests';
-        App.state.view = 'list';
-        App.dom.viewLabel.textContent = 'Table';
-        App.state.search = screen.id;
-        App.dom.inputSearch.value = screen.id;
-        Utils.setHidden(App.dom.clearBtn, false);
-        Data.syncUrlState();
-        this.render();
-      });
-
-      App.dom.container.appendChild(card);
-    });
-  },
-
   renderContributorPoints() {
     App.state.homeRenderId = (App.state.homeRenderId || 0) + 1;
 
@@ -4466,7 +4193,6 @@ const UI = {
     App.dom.viewBtn.classList.add('is-hidden');
     App.dom.sortBtn.classList.remove('is-hidden');
     App.dom.sortBtn.title = 'Sort creators';
-    App.dom.screenSortBtn.classList.add('is-hidden');
     App.dom.listHeader.style.display = 'none';
     App.dom.sentinel.style.display = 'none';
     App.dom.sbBar.classList.remove('visible');
@@ -4560,7 +4286,6 @@ const UI = {
     App.dom.container.className = 'screens-grid';
     App.dom.sbBar.classList.remove('visible');
     document.querySelector('.controls')?.classList.add('is-hidden');
-    App.dom.screenSortBtn.classList.add('is-hidden');
     App.dom.listHeader.style.display = 'none';
     App.dom.sentinel.style.display = 'none';
 
@@ -4646,7 +4371,6 @@ const UI = {
     document.getElementById('search-wrapper')?.classList.add('is-hidden');
     document.querySelector('.header')?.classList.add('header-compact');
     document.getElementById('mainTabs')?.classList.add('is-hidden');
-    App.dom.screenSortBtn.classList.add('is-hidden');
     App.dom.listHeader.style.display = 'none';
     App.dom.sentinel.style.display = 'none';
 
@@ -4866,7 +4590,6 @@ const UI = {
     document.querySelector('.header')?.classList.add('header-compact');
     document.getElementById('mainTabs')?.classList.add('is-hidden');
     document.getElementById('lowQualityBtn')?.parentElement?.classList.add('is-hidden');
-    App.dom.screenSortBtn.classList.add('is-hidden');
     const contributionCountBadge = document.getElementById(
       'contributionCountBadge',
     );

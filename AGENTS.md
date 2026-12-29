@@ -38,7 +38,7 @@ Excluded (non-goals):
 
 ### Loading Phases
 - **Critical (before first render):** `requests.json`, `assets/filters/*.json`, `assets/stats/sets_stats.json`, `domain_stats.json`, `activity_stats.json`, `assets/iconsyouneedmost.json`, `assets/contributor_points.json`, then `idMap`, `appTags`, `filterMetadata`.
-- **URL resolution:** `Data.loadUrlState()` runs before any render. If the URL genuinely needs graphs (`regex` with text, `q=scr-N`, `view=screens` unless `tab=top-icon-creators`, `tab=homescreens`), `Data.loadGraphData()` is awaited before `UI.init()`.
+- **URL resolution:** `Data.loadUrlState()` runs before any render. If the URL genuinely needs graph/home-screen data (`regex` with text or `tab=homescreens`), `Data.loadGraphData()` is awaited before `UI.init()`.
 - **First paint:** `UI.init()` renders the first batch immediately after critical data (and required graphs) are ready.
 - **Deferred:** scheduled after the first frame via `requestIdleCallback` (fallback `setTimeout`): graph datasets, optional stats, the low-quality report, and `appfilter.xml`. A single `UI.refreshAfterDeferredData()` updates cards/badges and re-renders while preserving `renderedCount` and scroll position.
 - **On demand:** `excluded_packages.json` is fetched and memoized by `Data.getDynamicMatches()`. Failures in optional datasets are non-fatal.
@@ -46,8 +46,8 @@ Excluded (non-goals):
 ### Data Files
 - `assets/requests.json`: primary flat app dataset.
 - `assets/filters/{supported,easy,foss,nameinuse,match,stale}.json`: filter membership + metadata. `plan` is synthesized in code and persisted in `localStorage`; `unlabeled` is computed at runtime. A `plan.json` 404 is expected.
-- `assets/requests_graph.json`: component → neighboring components (geo regex/screen matching).
-- `assets/screens_graph.json`: screen ID (`scr-N`) → component list.
+- `assets/requests_graph.json`: component → neighboring components (geo prefixes and regex domain matching).
+- `assets/screens_graph.json`: screen ID (`scr-N`) → component list; build-time-only input for the Python scripts (`scripts/email_parser.py`, `scripts/supporter_request_parser.py`, `scripts/prune_requests.py`), which use it to compute `finisher_scores` for `roi_score` and to prune fulfilled components. Not fetched by the browser.
 - `assets/home_screens/entries.json` and `images/*.webp`: home-screen cards.
 - `assets/appfilter.xml`: canonical existing icon list (`ComponentInfo{...}` items).
 - `assets/excluded_packages.json`: `dynamic` and `dead` package lists for dynamic-match commands.
@@ -111,20 +111,20 @@ Each filter file is an object with `label`, `description`, and an array under th
 
 | Parameter | Meaning |
 | --- | --- |
-| `q` | Search text, regex, or `scr-N` query |
-| `view` | `list` (default), `grid`, or `screens` |
-| `sort` | Any key from `UI.sortOptions`; screens view uses `UI.screenSortOptions`, and `tab=top-icon-creators` uses `UI.contributorSortOptions` |
+| `q` | Search text or regex |
+| `view` | `list` (default) or `grid` |
+| `sort` | Any key from `UI.sortOptions`; `tab=top-icon-creators` uses `UI.contributorSortOptions` |
 | `regex` | `1` enables regex mode |
 | `filters` | Comma-separated active filter IDs |
 | `problem` | Comma-separated problem rule IDs filtered on the low-quality page |
 | `page` | `low-quality-icons`, `contribution-plan` |
 | `tab` | `requests` (default), `top-icon-creators`, or `homescreens` |
 
-There is no `geo` URL parameter. Geo information is derived from `requests_graph` into `App.state._geoPrefixById` and shown as row prefixes; there is no separate geo-batch mode.
+There is no `geo` URL parameter. Geo information is derived from `requests_graph` into `App.state._geoPrefixById` and shown as row prefixes; there is no separate geo-batch mode. Legacy `view=screens` / `tab=screens` values are ignored on load and removed from the URL by `Data.syncUrlState()`.
 
 ### UI Modes
-- **Main tabs:** `requests`, `top-icon-creators`, and `homescreens`. `view=screens` also selects the screens presentation. The points tab renders a sortable leaderboard from `assets/contributor_points.json`, defaulting to `earned-desc`; the contributor cell shows the nick over `earned / 5` icons, and `Boosted` shows the number of requests supported with points. The leading position is the rank by balance and stays fixed when another column is sorted. Rows link to the contributor's GitHub profile and show a build-time avatar with an initial fallback.
-- **Views:** `list`, `grid`, `screens` (separate `screenSort` state).
+- **Main tabs:** `requests`, `top-icon-creators`, and `homescreens`. The points tab renders a sortable leaderboard from `assets/contributor_points.json`, defaulting to `earned-desc`; the contributor cell shows the nick over `earned / 5` icons, and `Boosted` shows the number of requests supported with points. The leading position is the rank by balance and stays fixed when another column is sorted. Rows link to the contributor's GitHub profile and show a build-time avatar with an initial fallback.
+- **Views:** `list`, `grid` (no screens view or separate screen sorting).
 - **Tool pages:** low-quality QA and contribution plan. These replace the main content; `page` records the active one.
 - **Contribution plan:** stored in `localStorage` keys `lawnicons_contribution`, `lawnicons_contribution_overrides`, `lawnicons_contribution_active`; entries receive the `plan` tag.
 - **Bundle action mode:** `App.state.actionMode` is `new` (include `_icons/` in ZIP) or `link` (metadata only).
@@ -145,7 +145,7 @@ Forbidden:
 Functional:
 - URL parameters are the source of truth on page load for `q`, `view`, `sort`, `regex`, `filters`, `page`, and `tab`.
 - `App.state.selected` (keyed by `componentName`) must persist through search, filter, sort, view, tool-page changes, and the deferred-data refresh.
-- Regex mode, `scr-N` queries, and screens/home-screen deep links must wait for their graph data before the first render; other URLs must not wait.
+- Regex mode and home-screen deep links must wait for their graph/home-screen data before the first render; other URLs must not wait.
 - Invalid regex input must degrade safely to zero results, not crash the app.
 - Optional-data fetch failures must be non-fatal and leave usable defaults in `App.state`.
 
@@ -174,7 +174,7 @@ Performance:
 2. **State:** Update `App.state` and its default initialization when the runtime data shape changes; add matching JSDoc in `src/script.js` and declarations in `src/types.d.ts`.
 3. **Loading phase:** Decide whether a new dataset is critical, graph-required by a deep link, deferred, or on demand. Add it to the corresponding `Data.init()` phase and to `UI.refreshAfterDeferredData()` if it affects rendered UI.
 4. **URL Sync:** If behavior is deep-linkable, update both `Data.loadUrlState()` and `Data.syncUrlState()`, plus `needsGraphData` if graphs are required.
-5. **Processing Path:** If search, tags, sort, or special queries change, update `Utils.parseSearchQuery()`, `Data.process()`, `UI.sortOptions` / `UI.screenSortOptions`, and dependent controls together.
+5. **Processing Path:** If search, tags, sort, or special queries change, update `Utils.parseSearchQuery()`, `Data.process()`, `UI.sortOptions` / `UI.contributorSortOptions`, and dependent controls together.
 6. **Exports:** If bundle contents or drawable naming change, keep `appfilter.xml`, `icontool_commands.txt`, `_icons/` filenames, and both ZIP flows synchronized.
 7. **Accessibility:** Give new interactive elements `tabindex`, `role`, menu/keyboard handling, and guarded tooltip/image fallbacks.
 
@@ -204,9 +204,9 @@ Error Handling:
   - Confirm first rows appear before graph/XML requests; confirm deep links that need graphs still wait for them.
   - Verify shift-click range selection and keyboard selection in list and grid views.
   - Verify URL restore for `q`, `view`, `sort`, `regex`, `filters`, `page`, and `tab`.
-  - Verify plain search, invalid regex, `scr-N`, and graph-backed domain regex queries.
+  - Verify plain search, invalid regex, and graph-backed domain regex queries.
   - Verify deferred data refresh preserves selection, already-rendered rows, and scroll position.
-  - Verify screens view sorting, home-screen cards/images, and tab switching.
+  - Verify home-screen cards/images and tab switching.
   - Verify low-quality badge, contribution plan persistence/import.
   - Verify ZIP contents for both flows (`new` and `link` in the selection flow) and matching filenames in `_icons/`, `appfilter.xml`, and `icontool_commands.txt`.
   - Verify popovers, horizontal scroll, and touch targets below 640px.
@@ -216,7 +216,7 @@ Error Handling:
 - **Primary data:** `requests.json`.
 - **Filters:** `CONFIG.data.filters` defines load and display order; each filter needs a JSON file except synthesized `plan` and computed `unlabeled`.
 - **Analytics:** `sets_stats.json` (popularity), `domain_stats.json` (domain card/tooltips), `activity_stats.json` (activity card), `iconsyouneedmost.json` (priority chart/points sort), `fulfillment_history.json` (icons/day, TTF), `trending_baseline.json` (trending sort), `low-quality-icons.json` (QA badge/page).
-- **Graphs:** `requests_graph.json` and `screens_graph.json` power geo prefixes, screen searches, and regex domain matching.
+- **Graphs:** `requests_graph.json` powers geo prefixes and regex domain matching in the browser. `screens_graph.json` is build-time-only for Python ROI scoring (`finisher_scores` → `roi_score`).
 - **Local UI persistence:** `localStorage` keys `lawnicons_contribution*`; selected rows are runtime-only.
 - **URL:** query parameters listed in section 2 act as environment state.
 - **Static hosting:** Vercel; `public/` contains `robots.txt` and `sitemap.xml`; cache headers live in `src/vercel.json`.
@@ -232,7 +232,7 @@ Error Handling:
 
 - **DOM collisions:** Full `innerHTML` reset is acceptable at the start of `UI.render()`, but incremental growth must go through `loadMore()` and a `DocumentFragment`.
 - **Event delegation:** Use `e.target.closest()` carefully across SVG/icon children, popover items, and dynamically inserted tool pages.
-- **Mode coupling:** Regex/special queries and screens/home-screen views share the same render path; keep control visibility, `App.state`, URL state, and `needsGraphData` in sync.
+- **Mode coupling:** Regex queries and home-screen views share the same render path; keep control visibility, `App.state`, URL state, and `needsGraphData` in sync.
 - **Filter data shape:** Filter entries may be strings or objects; assuming one shape silently drops `existing_drawable`.
 - **Regex:** Wrap `new RegExp(...)` in `try/catch`; invalid input must not crash `Data.process()`.
 - **Deferred refresh:** Re-rendering after background loads must restore `renderedCount` and scroll; avoid per-dataset renders.
