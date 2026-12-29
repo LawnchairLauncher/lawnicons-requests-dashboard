@@ -3066,7 +3066,8 @@ const UI = {
       Data.syncUrlState();
     });
 
-    document.getElementById('copyDynamicMatchesBtn')?.addEventListener('click', async () => {
+    document.getElementById('toolsCopyMatches')?.addEventListener('click', async (e) => {
+      e.preventDefault();
       const commands = await Data.getDynamicMatches();
       if (commands.length === 0) return;
 
@@ -3972,16 +3973,13 @@ const UI = {
       requestsCount.textContent = Utils.compactNumber(s.currentData.length);
     }
 
-    const copyMatchesBtn = document.getElementById('copyDynamicMatchesBtn');
+    const copyMatchesBtn = document.getElementById('toolsCopyMatches');
     if (copyMatchesBtn) {
       Data.getDynamicMatches().then(commands => {
-        if (commands.length > 0) {
-          const copyCount = copyMatchesBtn.querySelector('.copy-count');
-          if (copyCount) copyCount.textContent = `${commands.length}`;
-          copyMatchesBtn.classList.remove('is-hidden');
-        } else {
-          copyMatchesBtn.classList.add('is-hidden');
-        }
+        const count = commands.length;
+        const copyCount = document.getElementById('toolsCopyMatchesCount');
+        if (copyCount) copyCount.textContent = count > 0 ? `${count}` : '';
+        copyMatchesBtn.classList.toggle('is-hidden', count === 0);
       });
     }
 
@@ -4464,7 +4462,7 @@ const UI = {
     App.dom.container.className = 'contributor-leaderboard';
 
     document.querySelector('.controls')?.classList.remove('is-hidden');
-    document.getElementById('copyDynamicMatchesBtn')?.classList.add('is-hidden');
+    document.getElementById('toolsCopyMatches')?.classList.add('is-hidden');
     document.getElementById('filterContainer')?.classList.add('is-hidden');
     App.dom.mobileFilterBtn.classList.add('is-hidden');
     App.dom.viewBtn.classList.add('is-hidden');
