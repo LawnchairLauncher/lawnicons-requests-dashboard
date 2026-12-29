@@ -710,6 +710,7 @@ button.input-icon.active {
   min-width: 20px;
   height: 100%;
   gap: 0;
+  cursor: pointer;
 }
 
 .domain-col-fill {
