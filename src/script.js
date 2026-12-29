@@ -89,7 +89,6 @@ const CONFIG = {
     filters: [
       'plan',
       'supported',
-      'redesign',
       'easy',
       'foss',
       'nameinuse',
@@ -105,7 +104,6 @@ const CONFIG = {
     easy: 3,
     match: 5,
     supported: 6,
-    redesign: 1,
   },
   urls: {
     playStore: 'https://play.google.com/store/apps/details?id=',

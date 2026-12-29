@@ -1829,11 +1829,6 @@ select:hover,
   color: var(--on-clay-container);
 }
 
-.status-redesign {
-  background: var(--primary-container);
-  color: var(--on-primary-container);
-}
-
 .status-supported {
   background: var(--teal-container);
   color: var(--on-teal-container);

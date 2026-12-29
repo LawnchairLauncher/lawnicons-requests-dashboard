@@ -45,7 +45,7 @@ Excluded (non-goals):
 
 ### Data Files
 - `assets/requests.json`: primary flat app dataset.
-- `assets/filters/{supported,redesign,easy,foss,nameinuse,match,stale}.json`: filter membership + metadata. `plan` is synthesized in code and persisted in `localStorage`; `unlabeled` is computed at runtime. A `plan.json` 404 is expected.
+- `assets/filters/{supported,easy,foss,nameinuse,match,stale}.json`: filter membership + metadata. `plan` is synthesized in code and persisted in `localStorage`; `unlabeled` is computed at runtime. A `plan.json` 404 is expected.
 - `assets/requests_graph.json`: component → neighboring components (geo regex/screen matching).
 - `assets/screens_graph.json`: screen ID (`scr-N`) → component list.
 - `assets/home_screens/entries.json` and `images/*.webp`: home-screen cards.
