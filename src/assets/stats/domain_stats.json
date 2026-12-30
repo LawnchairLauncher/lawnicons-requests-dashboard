@@ -1,24 +1,24 @@
 {
   "com": {
-    "requests": 25917,
+    "requests": 25875,
     "done": 16222,
-    "total": 42139,
+    "total": 42097,
     "global": 0,
     "global_installs": 0
   },
   "ru": {
-    "requests": 5565,
+    "requests": 5564,
     "done": 411,
-    "total": 5976,
-    "global": 5055,
+    "total": 5975,
+    "global": 5054,
     "global_installs": 26412032157
   },
   "de": {
-    "requests": 5088,
+    "requests": 5086,
     "done": 531,
-    "total": 5619,
+    "total": 5617,
     "global": 4661,
-    "global_installs": 17131344226
+    "global_installs": 17131384226
   },
   "jp": {
     "requests": 3924,
@@ -35,9 +35,9 @@
     "global_installs": 31772072305
   },
   "org": {
-    "requests": 1936,
+    "requests": 1929,
     "done": 1325,
-    "total": 3261,
+    "total": 3254,
     "global": 0,
     "global_installs": 0
   },
@@ -46,12 +46,12 @@
     "done": 232,
     "total": 2364,
     "global": 1779,
-    "global_installs": 16315455870
+    "global_installs": 16319455870
   },
   "it": {
-    "requests": 2002,
+    "requests": 2001,
     "done": 129,
-    "total": 2131,
+    "total": 2130,
     "global": 1823,
     "global_installs": 11958571005
   },
@@ -77,16 +77,16 @@
     "global_installs": 10826819645
   },
   "pl": {
-    "requests": 1462,
+    "requests": 1461,
     "done": 162,
-    "total": 1624,
+    "total": 1623,
     "global": 1325,
     "global_installs": 9002020850
   },
   "fr": {
-    "requests": 1461,
+    "requests": 1460,
     "done": 78,
-    "total": 1539,
+    "total": 1538,
     "global": 1331,
     "global_installs": 4646670556
   },
@@ -161,16 +161,16 @@
     "global_installs": 0
   },
   "io": {
-    "requests": 492,
+    "requests": 489,
     "done": 327,
-    "total": 819,
+    "total": 816,
     "global": 0,
     "global_installs": 0
   },
   "net": {
-    "requests": 387,
+    "requests": 386,
     "done": 309,
-    "total": 696,
+    "total": 695,
     "global": 0,
     "global_installs": 0
   },
@@ -203,9 +203,9 @@
     "global_installs": 3295664200
   },
   "at": {
-    "requests": 545,
+    "requests": 544,
     "done": 74,
-    "total": 619,
+    "total": 618,
     "global": 490,
     "global_installs": 3478180060
   },
@@ -266,9 +266,9 @@
     "global_installs": 3259970001
   },
   "co": {
-    "requests": 216,
+    "requests": 215,
     "done": 119,
-    "total": 335,
+    "total": 334,
     "global": 0,
     "global_installs": 0
   },
@@ -322,9 +322,9 @@
     "global_installs": 6312334600
   },
   "me": {
-    "requests": 107,
+    "requests": 106,
     "done": 148,
-    "total": 255,
+    "total": 254,
     "global": 0,
     "global_installs": 0
   },
@@ -581,10 +581,10 @@
     "global_installs": 107425000
   },
   "ec": {
-    "requests": 76,
+    "requests": 75,
     "done": 2,
-    "total": 78,
-    "global": 70,
+    "total": 77,
+    "global": 69,
     "global_installs": 585565700
   },
   "ci": {
@@ -748,19 +748,19 @@
     "global": 0,
     "global_installs": 0
   },
-  "tech": {
-    "requests": 25,
-    "done": 19,
-    "total": 44,
-    "global": 0,
-    "global_installs": 0
-  },
   "kg": {
     "requests": 40,
     "done": 3,
     "total": 43,
     "global": 38,
     "global_installs": 64380000
+  },
+  "tech": {
+    "requests": 24,
+    "done": 19,
+    "total": 43,
+    "global": 0,
+    "global_installs": 0
   },
   "bo": {
     "requests": 41,
@@ -777,9 +777,9 @@
     "global_installs": 52101000
   },
   "si": {
-    "requests": 40,
+    "requests": 39,
     "done": 2,
-    "total": 42,
+    "total": 41,
     "global": 33,
     "global_installs": 23860000
   },
@@ -1161,13 +1161,6 @@
     "global": 0,
     "global_installs": 0
   },
-  "yio": {
-    "requests": 14,
-    "done": 1,
-    "total": 15,
-    "global": 0,
-    "global_installs": 0
-  },
   "age": {
     "requests": 14,
     "done": 0,
@@ -1272,6 +1265,13 @@
     "total": 13,
     "global": 8,
     "global_installs": 12500000
+  },
+  "yio": {
+    "requests": 12,
+    "done": 1,
+    "total": 13,
+    "global": 0,
+    "global_installs": 0
   },
   "to": {
     "requests": 7,
@@ -1462,13 +1462,6 @@
     "global": 0,
     "global_installs": 0
   },
-  "social": {
-    "requests": 7,
-    "done": 2,
-    "total": 9,
-    "global": 0,
-    "global_installs": 0
-  },
   "tunein": {
     "requests": 1,
     "done": 8,
@@ -1574,6 +1567,13 @@
     "global": 0,
     "global_installs": 0
   },
+  "social": {
+    "requests": 6,
+    "done": 2,
+    "total": 8,
+    "global": 0,
+    "global_installs": 0
+  },
   "st": {
     "requests": 5,
     "done": 3,
@@ -1626,13 +1626,6 @@
   "github": {
     "requests": 1,
     "done": 6,
-    "total": 7,
-    "global": 0,
-    "global_installs": 0
-  },
-  "hd": {
-    "requests": 5,
-    "done": 2,
     "total": 7,
     "global": 0,
     "global_installs": 0
@@ -1798,6 +1791,13 @@
     "global": 0,
     "global_installs": 0
   },
+  "hd": {
+    "requests": 4,
+    "done": 2,
+    "total": 6,
+    "global": 0,
+    "global_installs": 0
+  },
   "life": {
     "requests": 2,
     "done": 4,
@@ -1808,13 +1808,6 @@
   "meditofoundation": {
     "requests": 0,
     "done": 6,
-    "total": 6,
-    "global": 0,
-    "global_installs": 0
-  },
-  "openfoodfacts": {
-    "requests": 1,
-    "done": 5,
     "total": 6,
     "global": 0,
     "global_installs": 0
@@ -2049,6 +2042,13 @@
     "total": 5,
     "global": 3,
     "global_installs": 2050000
+  },
+  "openfoodfacts": {
+    "requests": 0,
+    "done": 5,
+    "total": 5,
+    "global": 0,
+    "global_installs": 0
   },
   "ott": {
     "requests": 5,
@@ -4948,13 +4948,6 @@
     "global": 0,
     "global_installs": 0
   },
-  "pixel": {
-    "requests": 2,
-    "done": 0,
-    "total": 2,
-    "global": 0,
-    "global_installs": 0
-  },
   "pixelinspired": {
     "requests": 2,
     "done": 0,
@@ -6925,13 +6918,6 @@
   "badminton": {
     "requests": 0,
     "done": 1,
-    "total": 1,
-    "global": 0,
-    "global_installs": 0
-  },
-  "badrus": {
-    "requests": 1,
-    "done": 0,
     "total": 1,
     "global": 0,
     "global_installs": 0
@@ -12641,13 +12627,6 @@
     "global": 0,
     "global_installs": 0
   },
-  "micheal65536": {
-    "requests": 1,
-    "done": 0,
-    "total": 1,
-    "global": 0,
-    "global_installs": 0
-  },
   "micro": {
     "requests": 1,
     "done": 0,
@@ -14371,6 +14350,13 @@
     "global_installs": 0
   },
   "pixbit": {
+    "requests": 1,
+    "done": 0,
+    "total": 1,
+    "global": 0,
+    "global_installs": 0
+  },
+  "pixel": {
     "requests": 1,
     "done": 0,
     "total": 1,
@@ -18797,13 +18783,6 @@
   "zettamedia": {
     "requests": 0,
     "done": 1,
-    "total": 1,
-    "global": 0,
-    "global_installs": 0
-  },
-  "zhp": {
-    "requests": 1,
-    "done": 0,
     "total": 1,
     "global": 0,
     "global_installs": 0
