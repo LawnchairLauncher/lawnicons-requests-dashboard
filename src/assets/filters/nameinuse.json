@@ -1171,10 +1171,6 @@
       "existing_drawable": "elements"
     },
     {
-      "id": "org.elnix.notes/org.elnix.notes.MainActivity",
-      "existing_drawable": "samsung_notes"
-    },
-    {
       "id": "com.kairos.duet/com.kairos.duet.MainActivity",
       "existing_drawable": "duet"
     },
@@ -4069,6 +4065,14 @@
     {
       "id": "stickermaker.stickercreater.whatsappstickers.stickermakerforwhatsapp/com.newsticker.sticker.activity.SplashActivity",
       "existing_drawable": "sticker_maker"
+    },
+    {
+      "id": "org.mian.gitnex.pro/org.mian.gitnex.activities.MainActivity",
+      "existing_drawable": "gitnex"
+    },
+    {
+      "id": "com.labnex.app.premium/com.labnex.app.activities.MainActivity",
+      "existing_drawable": "labnex"
     }
   ]
 }
