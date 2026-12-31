@@ -172,6 +172,15 @@ def process_item_tag(item: ET.Element) -> tuple[str, str, str] | None:
 
     return match.group('ComponentInfo'), name, draw
 
+
+def process_item_tag_from_component_attr(component_attr: str) -> tuple[str, str, str] | None:
+    match = COMPONENT_PATTERN.search(component_attr or "")
+    if not match:
+        return None
+    # Only component info is needed by the limiter sort.
+    return match.group('ComponentInfo'), "", ""
+
+
 def parse_item_tag(item: ET.Element, msg: Message, zip_file: zipfile.ZipFile,
                    apps: dict, image_out_dir: Path) -> dict:
 
@@ -285,14 +294,21 @@ def update_requests_graph(output_dir: Path, component_ids: list[str]):
     with open(graph_path, 'w') as f:
         json.dump(graph, f, indent=2)
 
-def parse_emails(email_files: list[Path], apps: dict, image_out_dir: Path, graph_output_path: Path = None, appfilter_path: Path = None) -> dict:
+def parse_emails(
+    email_files: list[Path],
+    apps: dict,
+    image_out_dir: Path,
+    graph_output_path: Path = None,
+    appfilter_path: Path = None,
+    email_points: dict[str, list[str]] | None = None,
+) -> dict:
     failed_count = 0
     limit = CONFIG["request_limit"]
 
     existing_components = set()
     if appfilter_path and appfilter_path.exists():
-        existing_components = load_existing_components(appfilter_path)    
-    
+        existing_components = load_existing_components(appfilter_path)
+
     for email_file in email_files:
         msg = read_email(email_file)
         zip_file = extract_zip_from_email(msg)
@@ -309,8 +325,16 @@ def parse_emails(email_files: list[Path], apps: dict, image_out_dir: Path, graph
             for item in items:
                 data = process_item_tag(item)
                 if data:
-                    email_component_ids.append(data[0])            
-            
+                    email_component_ids.append(data[0])
+
+            points = extract_points_from_zip(zip_file)
+            if points and email_points is not None:
+                for comp, weight in points.items():
+                    rank = str(weight)
+                    if rank in email_points:
+                        email_points[rank].append(comp)
+                print(f"  Applied {len(points)} priority point(s) from {email_file.name}")
+
             if len(items) <= limit:
                 for item in items:
                     apps = parse_item_tag(item, msg, zip_file, apps, image_out_dir)
@@ -321,36 +345,118 @@ def parse_emails(email_files: list[Path], apps: dict, image_out_dir: Path, graph
                     if data:
                         component_info = data[0]
                         is_new = component_info not in apps
-                        item_data_list.append((is_new, item))
-                
-                def is_country_domain(comp):
+                        item_data_list.append((is_new, item, component_info))
+
+                def is_country_domain(component_attr: str) -> bool:
+                    data = process_item_tag_from_component_attr(component_attr)
+                    comp = data[0] if data else component_attr
                     pkg = comp.split('/')[0]
-                    domain = pkg.split('.')[0]
+                    domain = pkg.split('.')[0] if '.' in pkg else pkg
                     return domain in ISO_COUNTRIES
 
-                item_data_list.sort(key=lambda x: (not x[0], not is_country_domain(x[1].get('component', ''))))
-                
-                for _, item in item_data_list[:limit]:
+                item_data_list.sort(
+                    key=lambda x: (
+                        0 if points and x[2] in points else 1,
+                        -(points.get(x[2], 0) if points else 0),
+                        not x[0],
+                        not is_country_domain(x[1].get('component', '')),
+                    )
+                )
+
+                for _, item, _ in item_data_list[:limit]:
                     apps = parse_item_tag(item, msg, zip_file, apps, image_out_dir)
-                    
-                print(f"  Limited from {len(items)} to {limit} items (new prioritised)")
+
+                print(f"  Limited from {len(items)} to {limit} items (points/new prioritised)")
 
             if graph_output_path and email_component_ids:
                 if len(items) <= limit:
                     graph_ids = email_component_ids
                 else:
-                    graph_ids = [process_item_tag(item)[0] for _, item in item_data_list[:limit] if process_item_tag(item)]
+                    graph_ids = [comp for _, _, comp in item_data_list[:limit]]
                 update_screens_graph(graph_output_path, email_file.name, graph_ids, existing_components)
                 update_requests_graph(graph_output_path, graph_ids)
 
         except Exception as e:
             print(f"Error processing {email_file.name}: {e}")
-    
+
     if failed_count > 0:
         word = "email" if failed_count == 1 else "emails"
         print(f"Skipped {failed_count} {word} without valid ZIP attachment")
 
     return apps
+
+# -------------------------------------------------------
+# PRIORITY POINTS (!points.json -> iconsyouneedmost_emails.json)
+# -------------------------------------------------------
+
+POINTS_RANKS = ("5", "4", "3", "2", "1")
+
+
+def load_iconsyouneedmost_emails(path: Path) -> dict[str, list[str]]:
+    base = {rank: [] for rank in POINTS_RANKS}
+    if not path.exists():
+        return base
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, dict):
+            for rank in POINTS_RANKS:
+                value = data.get(rank, [])
+                if isinstance(value, list):
+                    base[rank] = [str(v) for v in value if isinstance(v, str)]
+    except Exception as e:
+        print(f"Warning: could not read {path.name}: {e}")
+    return base
+
+
+def save_iconsyouneedmost_emails(path: Path, data: dict[str, list[str]]):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+        f.write("\n")
+
+
+def extract_points_from_zip(zip_file: zipfile.ZipFile) -> dict[str, int] | None:
+    """Return accepted {componentName: weight} points, or None when absent/rejected."""
+    points_name = None
+    for info in zip_file.infolist():
+        if os.path.basename(info.filename).lower() == "!points.json":
+            points_name = info.filename
+            break
+    if not points_name:
+        return None
+
+    try:
+        raw = json.loads(zip_file.read(points_name).decode("utf-8"))
+    except Exception as e:
+        print(f"  Warning: could not parse !points.json: {e}")
+        return None
+
+    if not isinstance(raw, dict):
+        print("  Warning: skipping !points.json: expected a JSON object")
+        return None
+
+    points: dict[str, int] = {}
+    for comp, weight in raw.items():
+        if not isinstance(comp, str) or not comp.strip():
+            print("  Warning: skipping !points.json: invalid component name")
+            return None
+        if not isinstance(weight, int) or isinstance(weight, bool) or weight < 1 or weight > 5:
+            print(f"  Warning: skipping !points.json: invalid weight {weight!r}")
+            return None
+        points[comp] = weight
+
+    if len(points) > 5:
+        print(f"  Skipping !points.json priorities: {len(points)} icons (> 5)")
+        return None
+
+    total_points = sum(points.values())
+    if total_points > 10:
+        print(f"  Skipping !points.json priorities: {total_points} points total (> 10)")
+        return None
+
+    return points
+
 
 # -------------------------------------------------------
 # UTILITIES
@@ -472,17 +578,31 @@ def deduplicate_emails(email_files):
 
 def run_pipeline(folder_path: Path, appfilter_path: Path, image_out_path: Path, output_path: Path):
     email_files = load_emails(folder_path)
-    
+
     if email_files:
         email_files = deduplicate_emails(email_files)
 
     apps = parse_existing_requests_json(output_path)
-    
-    # Save period_start before parsing
+    points_path = output_path.parent / "iconsyouneedmost_emails.json"
+    email_points = load_iconsyouneedmost_emails(points_path)
+    email_points_before = json.dumps(email_points, ensure_ascii=False, sort_keys=True)
+
+    update_trending = False
     if email_files:
+        update_trending = input("Update trending baseline? (Y/N): ").strip().upper() == 'Y'
+
+    # Save period_start before parsing
+    if update_trending:
         save_trending_snapshot("period_start", list(apps.values()), output_path)
 
-    apps = parse_emails(email_files, apps, image_out_path, output_path.parent, appfilter_path)
+    apps = parse_emails(
+        email_files,
+        apps,
+        image_out_path,
+        output_path.parent,
+        appfilter_path,
+        email_points=email_points,
+    )
 
     if appfilter_path.exists():
         existing = load_existing_components(appfilter_path)
@@ -492,9 +612,19 @@ def run_pipeline(folder_path: Path, appfilter_path: Path, image_out_path: Path, 
 
     write_json_output(output_path, apps)
 
+    email_points_after = json.dumps(email_points, ensure_ascii=False, sort_keys=True)
+    if email_points_after != email_points_before:
+        save_iconsyouneedmost_emails(points_path, email_points)
+        added = sum(len(email_points[r]) for r in POINTS_RANKS) - sum(
+            len(json.loads(email_points_before).get(r, [])) for r in POINTS_RANKS
+        )
+        print(f"Updated {points_path.name} (+{added} priority entries)")
+
     # Save period_end after parsing
-    if email_files:
+    if update_trending:
         save_trending_snapshot("period_end", list(apps.values()), output_path)
+    elif email_files:
+        print("Trending baseline kept unchanged.")
 
     keep_images = {a["drawable"] for a in apps.values() if "drawable" in a}
     delete_unused_images(image_out_path, keep_images)
@@ -506,7 +636,7 @@ def run_pipeline(folder_path: Path, appfilter_path: Path, image_out_path: Path, 
         shutil.rmtree(folder_path)
         print("Emails deleted.")
     else:
-        print("Emails kept.")    
+        print("Emails kept.")
 
 # -------------------------------------------------------
 # MAIN
