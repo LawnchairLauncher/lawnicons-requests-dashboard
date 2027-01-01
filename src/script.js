@@ -5465,27 +5465,46 @@ const UI = {
     /** @type {HTMLElement | null} */
     const tooltip = container.querySelector('.tooltip');
     if (!tooltip) return;
+    let activeDomain = '';
 
     // Assign instead of addEventListener: renderDomainStats() runs on resize,
     // so accumulating listeners would leak the previous tooltip closures.
     container.onmousemove = (el) => {
       const e = /** @type {MouseEvent} */ (el);
-      const col =
-        /** @type {HTMLElement} */ (/** @type {HTMLElement} */ (e.target)
-          .closest('.domain-col'));
-      if (!col) {
+      const cols = /** @type {HTMLElement[]} */ (
+        Array.from(container.querySelectorAll('.domain-col'))
+      );
+      if (cols.length === 0) {
         Components.Tooltip.hide(tooltip);
         return;
       }
-      const domain = col.dataset.domain;
+
+      const containerRect = container.getBoundingClientRect();
+      const mouseX = e.clientX - containerRect.left;
+      let col = cols[0];
+      let bestDist = Infinity;
+      for (const candidate of cols) {
+        const rect = candidate.getBoundingClientRect();
+        const centerX = rect.left - containerRect.left + rect.width / 2;
+        const dist = Math.abs(mouseX - centerX);
+        if (dist < bestDist) {
+          bestDist = dist;
+          col = candidate;
+        }
+      }
+
+      const domain = col.dataset.domain ?? '';
+      if (domain === activeDomain) return;
+      activeDomain = domain;
+
       const done = parseInt(col.dataset.done ?? '');
       const requests = parseInt(col.dataset.requests ?? '');
       const total = parseInt(col.dataset.total ?? '');
       const globalVal = parseInt(col.dataset.global ?? '0');
-      const avgInst = avgInstalls[domain ?? ''] || 0;
-      const pop = population[domain ?? ''] || 0;
+      const avgInst = avgInstalls[domain] || 0;
+      const pop = population[domain] || 0;
       const html = Templates.domainStatsTooltip(
-        domain ?? '',
+        domain,
         done,
         requests,
         total,
@@ -5496,13 +5515,13 @@ const UI = {
       );
 
       const rect = col.getBoundingClientRect();
-      const containerRect = container.getBoundingClientRect();
       const left = rect.left - containerRect.left + rect.width;
 
       Components.Tooltip.show(tooltip, html, left, 0, container);
     };
 
     container.onmouseleave = () => {
+      activeDomain = '';
       Components.Tooltip.hide(tooltip);
     };
   },

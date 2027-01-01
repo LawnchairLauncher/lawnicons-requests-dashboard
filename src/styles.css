@@ -576,6 +576,7 @@ button.input-icon.active {
 
 .tooltip-label {
   margin-bottom: var(--space-xs);
+  font-weight: 600;
 }
 
 .tooltip-value {
@@ -688,12 +689,19 @@ button.input-icon.active {
   justify-content: flex-start;
 }
 
+#domainStats .tooltip,
+#domainStats .tooltip.visible {
+  cursor: pointer;
+  pointer-events: none;
+}
+
 .card-chart.has-bars {
   flex-direction: row;
   align-items: flex-end;
-  gap: var(--space-xs);
+  gap: 0;
   overflow-x: auto;
   scrollbar-width: none;
+  cursor: pointer;
 }
 
 .card-chart.has-bars::-webkit-scrollbar {
@@ -710,6 +718,8 @@ button.input-icon.active {
   min-width: 20px;
   height: 100%;
   gap: 0;
+  padding: 0 calc(var(--space-xs) / 2);
+  box-sizing: border-box;
   cursor: pointer;
 }
 
@@ -743,6 +753,8 @@ button.input-icon.active {
   font-weight: 600;
   color: var(--on-surface);
   margin-top: var(--space-2xs);
+  cursor: pointer;
+  user-select: none;
 }
 
 /* =========================================
