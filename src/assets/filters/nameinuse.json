@@ -59,10 +59,6 @@
       "existing_drawable": "sticker_maker"
     },
     {
-      "id": "com.farmerbb.notepad/com.farmerbb.notepad.MainActivity",
-      "existing_drawable": "notepad"
-    },
-    {
       "id": "com.tfgm.beenetwork/com.tfgm.beenetwork.MainActivity",
       "existing_drawable": "bee_network"
     },
@@ -607,10 +603,6 @@
       "existing_drawable": "conduit"
     },
     {
-      "id": "com.samsung.android.videolist/com.samsung.android.videolist.list.activity.VideoList",
-      "existing_drawable": "generic_player"
-    },
-    {
       "id": "com.parizene.giftovideo/com.zipoapps.premiumhelper.ui.splash.PHSplashActivity",
       "existing_drawable": "gif_maker_editor"
     },
@@ -749,10 +741,6 @@
     {
       "id": "com.hiveAndroidApp/com.hiveAndroidApp.MainActivity",
       "existing_drawable": "hive"
-    },
-    {
-      "id": "in.PrudentMedia/in.PrudentMedia.views.HomeActivity",
-      "existing_drawable": "prudent_plus"
     },
     {
       "id": "com.lifesolutions.backgroundplayer/com.trangdv.playit.MainActivity",
@@ -3195,6 +3183,10 @@
       "existing_drawable": "safe"
     },
     {
+      "id": "com.theveloper.pixelplayer/com.theveloper.pixelplayer.MainActivityDefault",
+      "existing_drawable": "pixelplay"
+    },
+    {
       "id": "ca.autotrader.userapp/com.autoscout24.splash.ui.StartUpActivity",
       "existing_drawable": "autotrader"
     },
@@ -4081,6 +4073,10 @@
     {
       "id": "com.labnex.app.premium/com.labnex.app.activities.MainActivity",
       "existing_drawable": "labnex"
+    },
+    {
+      "id": "run.w10m.app/run.w10m.app.MainActivity",
+      "existing_drawable": "winlator"
     }
   ]
 }
